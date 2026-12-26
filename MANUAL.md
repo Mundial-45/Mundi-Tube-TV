@@ -18,3 +18,15 @@
 3. En Audio compara Original, Diálogos claros y Modo nocturno en el mismo fragmento. Si hay saltos, indica la resolución, el códec y el perfil activo. En salida directa el receptor puede recibir el audio sin el procesamiento de Mundi.
 4. Guarda el ajuste con un nombre, asígnalo a un vídeo, abre otro y vuelve al primero. Cierra la aplicación y comprueba la selección tras volver a abrirla.
 5. Comprueba subtítulos, cambios de calidad y sincronización. En caso de fallo copia el diagnóstico de Audio. No compartas códigos de acceso, enlaces privados ni copias de seguridad.
+
+## Actualizar desde la aplicación (0.1.5 y posteriores)
+
+Instala la 0.1.5 sobre la 0.1.4 una vez desde el APK, sin desinstalar. Abre Ajustes → Actualizaciones. Activa **Incluir versiones preliminares** si deseas seguir el desarrollo. Pulsa **Buscar ahora**. El canal predeterminado solo ofrece versiones estables.
+
+Si hay una versión superior verás el número, el nombre del archivo y las notas. Selecciona Descargar. La aplicación elige el APK para la arquitectura de Android y recurre al universal si falta. Acepta Instalar en Android después de la verificación. Si Android exige autorización, habilita la instalación desde Mundi Tube TV, vuelve al menú y repite la búsqueda. Puedes revocar el permiso después. No borres los datos ni desinstales durante el proceso.
+
+La consulta manual usa la API pública de GitHub. Si falla, revisa la red y la fecha del televisor. El servicio puede limitar las solicitudes. Si no hay una versión posterior, el menú lo indica sin reinstalar la actual.
+
+## Perfiles independientes
+
+Cuando asocias Personalizado a un vídeo, canal, tipo o toda la aplicación, se guarda una copia de los valores actuales. Modificar otro vídeo no cambia esa copia. Un perfil con nombre sigue vinculado por nombre para poder actualizar todas sus asociaciones al sobrescribirlo. Las antiguas asociaciones a Personalizado siguen apuntando al ajuste compartido hasta que las vuelvas a asignar.
