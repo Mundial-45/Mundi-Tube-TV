@@ -36,6 +36,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.SpacerHeaderItemPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers.ExtendedHeadersSupportFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
@@ -57,6 +58,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
     private CrashRestorer mCrashRestorer;
+    private SpacerHeaderItemPresenter mSpacerPresenter;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -126,27 +128,53 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private void setupEventListeners() {
         getHeadersSupportFragment().setOnHeaderClickedListener(
                 (viewHolder, row) -> {
-                    long headerId = row.getHeaderItem().getId();
-                    int newPosition = indexOf(headerId);
+                    try {
+                        if (row == null || row.getHeaderItem() == null || mBrowsePresenter == null) {
+                            return;
+                        }
 
-                    if (getHeadersSupportFragment().getSelectedPosition() != newPosition) {
-                        // touch screen support
-                        getHeadersSupportFragment().setSelectedPosition(newPosition);
-                    } else if (AccountProfiles.isAccountSection((int) headerId)) {
-                        mBrowsePresenter.onAccountSectionClicked((int) headerId);
-                    } else {
-                        // update section when clicked or pressed
-                        mBrowsePresenter.onSectionFocused((int) headerId);
-                        startHeadersTransitionSafe(false);
+                        long headerId = row.getHeaderItem().getId();
+                        if (AccountProfiles.isSpacerSection((int) headerId)) {
+                            return;
+                        }
+
+                        int newPosition = indexOf(headerId);
+
+                        if (AccountProfiles.isAccountSection((int) headerId)) {
+                            if (getHeadersSupportFragment().getSelectedPosition() != newPosition) {
+                                getHeadersSupportFragment().setSelectedPosition(newPosition);
+                            }
+                            mBrowsePresenter.onAccountSectionClicked((int) headerId);
+                            return;
+                        }
+
+                        if (getHeadersSupportFragment().getSelectedPosition() != newPosition) {
+                            // touch screen support
+                            getHeadersSupportFragment().setSelectedPosition(newPosition);
+                        } else {
+                            // update section when clicked or pressed
+                            mBrowsePresenter.onSectionFocused((int) headerId);
+                            startHeadersTransitionSafe(false);
+                        }
+                    } catch (RuntimeException ignored) {
+                        // Keep the browse screen open if a stale header click fails.
                     }
                 }
         );
 
+        if (mSpacerPresenter == null) {
+            mSpacerPresenter = new SpacerHeaderItemPresenter();
+        }
+        ((ExtendedHeadersSupportFragment) getHeadersSupportFragment()).setSpacerPresenter(mSpacerPresenter);
+
         ((ExtendedHeadersSupportFragment) getHeadersSupportFragment()).setOnHeaderLongPressedListener(
                 (viewHolder, row) -> {
+                    if (row == null || row.getHeaderItem() == null || mBrowsePresenter == null) {
+                        return;
+                    }
                     long headerId = row.getHeaderItem().getId();
 
-                    if (!AccountProfiles.isAccountSection((int) headerId)) {
+                    if (!AccountProfiles.isAccountChromeSection((int) headerId)) {
                         mBrowsePresenter.onSectionLongPressed((int) headerId);
                     }
                 }
@@ -212,11 +240,17 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         // Set search icon color.
         setSearchAffordanceColor(ContextCompat.getColor(getContext(), brandAccentColorRes));
 
+        mSpacerPresenter = new SpacerHeaderItemPresenter();
+
         setHeaderPresenterSelector(new PresenterSelector() {
             private final Map<Integer, Presenter> mPresenterMap = new HashMap<>();
 
             @Override
             public Presenter getPresenter(Object o) {
+                if (isSpacerRow(o)) {
+                    return mSpacerPresenter;
+                }
+
                 Presenter presenter = mPresenterMap.get(o.hashCode());
 
                 if (presenter == null) {
@@ -225,6 +259,13 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 }
 
                 return presenter;
+            }
+
+            private boolean isSpacerRow(Object o) {
+                if (o instanceof PageRow && ((PageRow) o).getHeaderItem() != null) {
+                    return AccountProfiles.isSpacerSection((int) ((PageRow) o).getHeaderItem().getId());
+                }
+                return false;
             }
 
             private int getHeaderResId(Object o) {
@@ -298,6 +339,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mSections.put(section.getId(), section);
         createHeader(index, section);
+        pinAccountRows();
     }
 
     @Override
@@ -308,12 +350,20 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mSections.remove(section.getId());
         removeHeader(section);
+        pinAccountRows();
     }
 
     @Override
     public void removeAllSections() {
         mSections.clear();
         mSectionRowAdapter.clear();
+        pinAccountRows();
+    }
+
+    private void pinAccountRows() {
+        if (getHeadersSupportFragment() instanceof ExtendedHeadersSupportFragment) {
+            ((ExtendedHeadersSupportFragment) getHeadersSupportFragment()).pinAccountsToBottom();
+        }
     }
 
     @Override

@@ -504,7 +504,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     @Override
     public void onSectionFocused(int sectionId) {
-        if (AccountProfiles.isAccountSection(sectionId)) {
+        if (AccountProfiles.isAccountChromeSection(sectionId)) {
             return;
         }
         saveSelectedItems(); // save previous state
@@ -516,20 +516,46 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     @Override
     public void onSectionLongPressed(int sectionId) {
-        if (AccountProfiles.isAccountSection(sectionId)) {
+        if (AccountProfiles.isAccountChromeSection(sectionId)) {
             return;
         }
         SectionMenuPresenter.instance(getContext()).showMenu(findSectionById(sectionId));
     }
 
     public void onAccountSectionClicked(int sectionId) {
-        Account account = mAccountSectionMap.get(sectionId);
-        if (account == null) {
-            return;
-        }
-        if (!account.isSelected()) {
+        try {
+            if (!AccountProfiles.isAccountSection(sectionId) || getContext() == null) {
+                return;
+            }
+
+            Account account = mAccountSectionMap.get(sectionId);
+            if (account == null) {
+                account = findAccountForSection(sectionId);
+            }
+
+            boolean alreadySelected = account != null && account.isSelected();
+            if (AccountProfiles.sidebarClick(account != null, alreadySelected) != AccountProfiles.CLICK_SWITCH) {
+                return;
+            }
+
             AccountSelectionPresenter.instance(getContext()).selectAccount(account);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Account sidebar click ignored: %s", e.getMessage());
         }
+    }
+
+    private Account findAccountForSection(int sectionId) {
+        List<Account> accounts = getSignInService() != null ? getSignInService().getAccounts() : null;
+        if (accounts == null) {
+            return null;
+        }
+
+        int index = sectionId - AccountProfiles.SECTION_BASE;
+        if (index < 0 || index >= accounts.size()) {
+            return null;
+        }
+
+        return accounts.get(index);
     }
 
     public void refreshAccountSections() {
@@ -1076,22 +1102,46 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return index;
         }
 
+        List<Account> safeAccounts = new ArrayList<>();
         List<AccountRef> refs = new ArrayList<>();
         for (Account account : accounts) {
+            if (account == null) {
+                continue;
+            }
+            safeAccounts.add(account);
             refs.add(new AccountRef(account.getId(), account.getName(), account.getEmail(), account.isSelected()));
+        }
+
+        if (safeAccounts.isEmpty()) {
+            return index;
         }
 
         AccountProfileData profiles = AccountProfileData.instance(getContext());
         List<SidebarRow> rows = AccountProfiles.sidebarRows(
                 refs, profiles.snapshot(), getContext().getString(R.string.mundi_account_active));
 
+        if (!rows.isEmpty()) {
+            BrowseSection spacer = new BrowseSection(
+                    AccountProfiles.SPACER_SECTION_ID,
+                    "",
+                    BrowseSection.TYPE_SPACER,
+                    -1,
+                    false);
+            mAccountSections.add(spacer);
+            getView().addSection(index++, spacer);
+        }
+
         for (int i = 0; i < rows.size(); i++) {
             SidebarRow row = rows.get(i);
-            Account account = accounts.get(i);
+            Account account = i < safeAccounts.size() ? safeAccounts.get(i) : row.account != null
+                    ? findAccountByRef(safeAccounts, row.account) : null;
+            if (account == null) {
+                continue;
+            }
             BrowseSection section = new BrowseSection(
                     row.sectionId,
                     row.title,
-                    BrowseSection.TYPE_ERROR,
+                    BrowseSection.TYPE_ACCOUNT,
                     AccountProfileData.iconResId(row.iconKey),
                     false,
                     account);
@@ -1101,6 +1151,23 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         return index;
+    }
+
+    private Account findAccountByRef(List<Account> accounts, AccountRef ref) {
+        if (accounts == null || ref == null) {
+            return null;
+        }
+        for (Account account : accounts) {
+            if (account == null) {
+                continue;
+            }
+            if (account.getId() == ref.id
+                    && Helpers.equals(account.getEmail(), ref.email)
+                    && Helpers.equals(account.getName(), ref.name)) {
+                return account;
+            }
+        }
+        return null;
     }
 
     private BrowseSection findNearestSection(int sectionId) {
