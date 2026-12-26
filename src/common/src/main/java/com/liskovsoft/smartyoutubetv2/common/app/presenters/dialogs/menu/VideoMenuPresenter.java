@@ -464,8 +464,9 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
+        final String blockedName = channelName;
         BlockedChannelData blockedChannelData = BlockedChannelData.instance(getContext());
-        boolean isBlocked = blockedChannelData.containsChannel(channelId, channelName);
+        boolean isBlocked = blockedChannelData.containsChannel(channelId, blockedName);
 
         String buttonText = isBlocked
                 ? getContext().getString(R.string.dialog_unblock_channel)
@@ -474,10 +475,10 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(buttonText, optionItem -> {
                     if (isBlocked) {
-                        blockedChannelData.removeChannel(channelId, channelName);
+                        blockedChannelData.removeChannel(channelId, blockedName);
                         MessageHelpers.showMessage(getContext(), R.string.channel_unblocked);
                     } else {
-                        blockedChannelData.addChannel(channelId, channelName);
+                        blockedChannelData.addChannel(channelId, blockedName);
                         MessageHelpers.showMessage(getContext(), R.string.channel_blocked);
                     }
 
