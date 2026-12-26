@@ -1,0 +1,34 @@
+<resources>
+<string-array name="mundi">
+    <item>الصوت</item>
+    <item>المعالجة</item>
+    <item>وضوح الحوار</item>
+    <item>الترددات المنخفضة</item>
+    <item>الترددات المتوسطة</item>
+    <item>الترددات العالية</item>
+    <item>الضغط</item>
+    <item>مستوى الصوت التلقائي</item>
+    <item>الكسب</item>
+    <item>التوازن</item>
+    <item>أحادي</item>
+    <item>الأصلي</item>
+    <item>حوار واضح</item>
+    <item>مسلسلات</item>
+    <item>أفلام</item>
+    <item>وثائقيات</item>
+    <item>أخبار</item>
+    <item>موسيقى</item>
+    <item>رياضة</item>
+    <item>الوضع الليلي</item>
+    <item>مخصص</item>
+    <item>الوضع الخفيف · لا يوجد فصل للمصادر. الموسيقى والمؤثرات مختلطة.</item>
+    <item>لا توجد إشارة PCM16 أحادية أو ثنائية حديثة</item>
+    <item>حفظ أو استبدال بالاسم</item>
+    <item>حذف ملف</item>
+    <item>الفيديو</item>
+    <item>القناة</item>
+    <item>نوع المحتوى</item>
+    <item>التطبيق</item>
+    <item>إعادة الضبط</item>
+</string-array>
+</resources>

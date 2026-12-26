@@ -1,0 +1,220 @@
+package com.liskovsoft.smartyoutubetv2.tv.ui.playback.other;
+
+import android.app.AlertDialog;
+import android.app.Dialog;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.view.Gravity;
+import android.view.Window;
+import android.widget.*;
+import com.google.android.exoplayer2.audio.MundiProcessor;
+import com.liskovsoft.smartyoutubetv2.tv.R;
+import java.util.*;
+
+public final class AudioPanel {
+    private static final int[][] presets = {
+        new int[10], {1,80,-3,2,0,50,1,0,0,0}, {1,60,-2,1,1,45,0,0,0,0},
+        {1,55,1,1,0,65,0,0,0,0}, {1,45,-1,2,1,30,1,0,0,0},
+        {1,75,-4,2,0,55,1,0,0,0}, {1,0,2,0,2,10,0,0,0,0},
+        {1,35,-1,1,2,45,1,0,0,0}, {1,65,-6,1,-2,95,1,-5,0,0}
+    };
+    private static final int[] min = {0,0,-12,-12,-12,0,0,-12,-100,0};
+    private static final int[] max = {1,100,12,12,12,100,1,12,100,1};
+    private static String[] scopes = {"app"};
+    private final Context context;
+    private final SharedPreferences prefs;
+    private final LinearLayout list;
+    private final String[] labels;
+    private final String[] keys = scopes;
+    private String selected;
+    private int[] values;
+    private Button profile;
+
+    private static SharedPreferences store(Context c) {
+        return c.getSharedPreferences("mundi_audio",0);
+    }
+
+    private static int[] read(SharedPreferences prefs, String key) {
+        String[] parts = prefs.getString(key,"").split(",");
+        int[] v = new int[10];
+        if (parts.length == v.length) {
+            try {
+                for (int i=0;i<v.length;i++)
+                    v[i] = Math.max(min[i],Math.min(max[i],Integer.parseInt(parts[i])));
+            } catch (NumberFormatException ignored) { return new int[10]; }
+        }
+        return v;
+    }
+
+    public static void load(Context c,String video,String channel,String type) {
+        scopes = new String[]{video == null ? null : "v:"+video,
+                channel == null ? null : "c:"+channel,"t:"+type,"app"};
+        SharedPreferences p = store(c);
+        for (String key : scopes) {
+            if (key == null || !p.contains(key)) continue;
+            String name = p.getString(key,"");
+            if (name.startsWith("user:") && !p.contains(name)) continue;
+            p.edit().putString("last",name).apply();
+            MundiProcessor.settings = resolve(p,name);
+            return;
+        }
+        MundiProcessor.settings = resolve(p,p.getString("last","0"));
+    }
+
+    private static int[] resolve(SharedPreferences p,String name) {
+        for (int i=0;i<presets.length;i++) if (name.equals(""+i)) return presets[i].clone();
+        return read(p,name);
+    }
+
+    AudioPanel(Context c) {
+        context=c;
+        prefs=store(c);
+        labels=c.getResources().getStringArray(R.array.mundi);
+        selected=prefs.getString("last","0");
+        values=MundiProcessor.settings.clone();
+        list=new LinearLayout(c);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(24,18,24,24);
+        list.setBackgroundColor(0xf4111929);
+    }
+
+    private String title(String id) {
+        if (id.startsWith("user:")) return id.substring(5);
+        for (int i=0;i<presets.length;i++) if (id.equals(""+i)) return labels[11+i];
+        return labels[20];
+    }
+
+    private void save(String name) {
+        selected=name;
+        MundiProcessor.settings=values.clone();
+        SharedPreferences.Editor edit=prefs.edit().putString("last",name);
+        if (name.startsWith("user:") || name.equals("custom"))
+            edit.putString(name,Arrays.toString(values).replaceAll("[^0-9,-]",""));
+        edit.apply();
+        profile.setText(labels[0]+" · "+title(name));
+    }
+
+    private Button button(String text,Runnable run) {
+        Button b=new Button(context);
+        b.setText(text);
+        b.setTextSize(15);
+        b.setAllCaps(false);
+        b.setTextColor(Color.WHITE);
+        b.setBackgroundColor(0xff203049);
+        b.setOnFocusChangeListener((v,focus)->v.setBackgroundColor(focus ? 0xff00776b : 0xff203049));
+        b.setOnClickListener(v->run.run());
+        list.addView(b);
+        return b;
+    }
+
+    private void choose() {
+        List<String> names=new ArrayList<>();
+        for(int i=0;i<presets.length;i++) names.add(""+i);
+        if (prefs.contains("custom")) names.add("custom");
+        for(String name:prefs.getAll().keySet()) if(name.startsWith("user:")) names.add(name);
+        String[] titles=new String[names.size()];
+        for(int i=0;i<titles.length;i++) titles[i]=title(names.get(i));
+        new AlertDialog.Builder(context).setItems(titles,(d,i)->{
+            values=resolve(prefs,names.get(i));
+            save(names.get(i));
+            render();
+        }).show();
+    }
+
+    private void slider(int i) {
+        TextView text=new TextView(context);
+        text.setTextColor(Color.WHITE);
+        list.addView(text);
+        SeekBar bar=new SeekBar(context);
+        bar.setMax(max[i]-min[i]);
+        bar.setProgress(values[i]-min[i]);
+        bar.setKeyProgressIncrement(max[i]>20 && min[i]==0 ? 5 : 1);
+        String suffix=i==1||i==5||i==8 ? "%" : " dB";
+        text.setText(labels[i+1]+"   "+values[i]+suffix);
+        bar.setContentDescription(labels[i+1]);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onStartTrackingTouch(SeekBar s){}
+            public void onStopTrackingTouch(SeekBar s){}
+            public void onProgressChanged(SeekBar s,int n,boolean user){
+                if (!user) return;
+                values[i]=n+min[i];
+                text.setText(labels[i+1]+"   "+values[i]+suffix);
+                save("custom");
+            }
+        });
+        list.addView(bar);
+    }
+
+    private void render() {
+        list.removeAllViews();
+        profile=button(labels[0]+" · "+title(selected),this::choose);
+        TextView status=new TextView(context);
+        status.setTextColor(0xff78ead8);
+        status.setText(labels[21]+(android.os.SystemClock.elapsedRealtime()-MundiProcessor.lastPcm>2000 ? "\n"+labels[22] : ""));
+        list.addView(status);
+        for(int i=0;i<10;i++){
+            final int k=i;
+            if(max[i]!=1) {
+                if(values[0]!=0) slider(i);
+            } else if(i==0 || values[0]!=0) {
+                CheckBox box=new CheckBox(context);
+                box.setTextColor(Color.WHITE);
+                box.setText(labels[i+1]);
+                box.setChecked(values[i]!=0);
+                box.setOnCheckedChangeListener((v,on)->{
+                    values[k]=on?1:0;
+                    save("custom");
+                    if(k==0) render();
+                });
+                list.addView(box);
+            }
+        }
+        button(labels[23],()->{
+            EditText input=new EditText(context);
+            input.setSingleLine();
+            new AlertDialog.Builder(context).setTitle(labels[23]).setView(input)
+                .setPositiveButton(android.R.string.ok,(d,i)->{
+                    String name=input.getText().toString().trim();
+                    if(!name.isEmpty()) save("user:"+name);
+                }).setNegativeButton(android.R.string.cancel,null).show();
+        });
+        button(labels[24],()->{
+            List<String> users=new ArrayList<>();
+            for(String key:prefs.getAll().keySet()) if(key.startsWith("user:")) users.add(title(key));
+            new AlertDialog.Builder(context).setTitle(labels[24]).setItems(users.toArray(new String[0]),(d,i)->{
+                String id="user:"+users.get(i);
+                SharedPreferences.Editor edit=prefs.edit().remove(id);
+                for(Map.Entry<String,?> entry:prefs.getAll().entrySet())
+                    if(id.equals(entry.getValue())) edit.remove(entry.getKey());
+                edit.apply();
+                if(id.equals(selected)) save("custom");
+            }).show();
+        });
+        for(int i=0;i<keys.length;i++){
+            String key=keys[i];
+            if(key==null) continue;
+            button(labels[25+i]+" · "+(prefs.contains(key)?title(prefs.getString(key,"")):"—"),()->{
+                if(prefs.contains(key) && selected.equals(prefs.getString(key,""))) prefs.edit().remove(key).apply();
+                else prefs.edit().putString(key,selected).apply();
+                render();
+            });
+        }
+        button(labels[29],()->{values=new int[10];save("0");render();});
+        profile.requestFocus();
+    }
+
+    void show() {
+        Dialog dialog=new Dialog(context);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        ScrollView scroll=new ScrollView(context);
+        scroll.addView(list);
+        dialog.setContentView(scroll);
+        Window w=dialog.getWindow();
+        w.setGravity(Gravity.RIGHT);
+        w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        render();
+        dialog.show();
+        w.setLayout((int)(context.getResources().getDisplayMetrics().widthPixels*.39),-1);
+    }
+}

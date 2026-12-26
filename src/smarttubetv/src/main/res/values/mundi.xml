@@ -1,0 +1,34 @@
+<resources>
+<string-array name="mundi">
+    <item>Audio</item>
+    <item>Processing</item>
+    <item>Dialogue clarity</item>
+    <item>Bass</item>
+    <item>Midrange</item>
+    <item>Treble</item>
+    <item>Compression</item>
+    <item>Automatic volume</item>
+    <item>Gain</item>
+    <item>Balance</item>
+    <item>Mono</item>
+    <item>Original</item>
+    <item>Clear dialogue</item>
+    <item>Series</item>
+    <item>Movies</item>
+    <item>Documentaries</item>
+    <item>News</item>
+    <item>Music</item>
+    <item>Sports</item>
+    <item>Night</item>
+    <item>Custom</item>
+    <item>Light mode · No source separation. Music and effects stay mixed.</item>
+    <item>No recent mono/stereo PCM16 signal</item>
+    <item>Save or replace by name</item>
+    <item>Delete profile</item>
+    <item>Video</item>
+    <item>Channel</item>
+    <item>Content type</item>
+    <item>Application</item>
+    <item>Reset</item>
+</string-array>
+</resources>

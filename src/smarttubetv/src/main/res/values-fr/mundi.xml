@@ -1,0 +1,34 @@
+<resources>
+<string-array name="mundi">
+    <item>Audio</item>
+    <item>Traitement</item>
+    <item>Clarté des voix</item>
+    <item>Graves</item>
+    <item>Médiums</item>
+    <item>Aigus</item>
+    <item>Compression</item>
+    <item>Volume automatique</item>
+    <item>Gain</item>
+    <item>Balance</item>
+    <item>Mono</item>
+    <item>Original</item>
+    <item>Dialogues clairs</item>
+    <item>Séries</item>
+    <item>Films</item>
+    <item>Documentaires</item>
+    <item>Actualités</item>
+    <item>Musique</item>
+    <item>Sports</item>
+    <item>Nuit</item>
+    <item>Personnalisé</item>
+    <item>Mode léger · Sans séparation des sources. Musique et effets restent mélangés.</item>
+    <item>Aucun signal PCM16 mono ou stéréo récent</item>
+    <item>Enregistrer ou remplacer par nom</item>
+    <item>Supprimer un profil</item>
+    <item>Vidéo</item>
+    <item>Chaîne</item>
+    <item>Type de contenu</item>
+    <item>Application</item>
+    <item>Réinitialiser</item>
+</string-array>
+</resources>
