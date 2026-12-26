@@ -1,0 +1,6 @@
+<resources>
+    <style name="MundiSearchTheme" parent="App.Theme.Leanback.Browse">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+</resources>

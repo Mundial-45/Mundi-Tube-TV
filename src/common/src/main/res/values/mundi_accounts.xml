@@ -1,0 +1,20 @@
+<resources>
+    <string name="mundi_search_hint">Search…</string>
+    <string name="mundi_account_customize">Customize</string>
+    <string name="mundi_account_rename">Change name</string>
+    <string name="mundi_account_reset_name">Reset to original name</string>
+    <string name="mundi_account_change_icon">Change icon</string>
+    <string name="mundi_account_active">●</string>
+    <string name="mundi_account_icon_default">Default</string>
+    <string name="mundi_account_icon_family">Family</string>
+    <string name="mundi_account_icon_kids">Kids</string>
+    <string name="mundi_account_icon_star">Star</string>
+    <string name="mundi_account_icon_music">Music</string>
+    <string name="mundi_account_icon_cinema">Cinema</string>
+    <string name="mundi_account_icon_sports">Sports</string>
+    <string name="mundi_account_icon_gaming">Gaming</string>
+    <string name="mundi_account_icon_tv">TV</string>
+    <string name="mundi_account_icon_heart">Heart</string>
+    <string name="mundi_account_icon_home">Home</string>
+    <string name="mundi_account_icon_smiley">Smile</string>
+</resources>

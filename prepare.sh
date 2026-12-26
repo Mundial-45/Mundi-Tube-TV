@@ -18,3 +18,6 @@ manifest=android/smarttubetv/src/main/AndroidManifest.xml
 if ! grep -q 'other.UpdateProvider' "$manifest"; then
   sed -i '/<\/application>/i\        <provider android:name="com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.UpdateProvider" android:authorities="${applicationId}.tube.updates" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/tube_paths"/></provider>' "$manifest"
 fi
+if ! grep -q 'android:roundIcon' "$manifest"; then
+  sed -i 's/android:icon="@mipmap\/app_icon"/android:icon="@mipmap\/app_icon"\n        android:roundIcon="@mipmap\/app_icon"/' "$manifest"
+fi

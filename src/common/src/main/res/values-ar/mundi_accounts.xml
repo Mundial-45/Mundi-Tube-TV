@@ -1,0 +1,20 @@
+<resources>
+    <string name="mundi_search_hint">بحث…</string>
+    <string name="mundi_account_customize">تخصيص</string>
+    <string name="mundi_account_rename">تغيير الاسم</string>
+    <string name="mundi_account_reset_name">استعادة الاسم الأصلي</string>
+    <string name="mundi_account_change_icon">تغيير الأيقونة</string>
+    <string name="mundi_account_active">●</string>
+    <string name="mundi_account_icon_default">افتراضي</string>
+    <string name="mundi_account_icon_family">عائلة</string>
+    <string name="mundi_account_icon_kids">أطفال</string>
+    <string name="mundi_account_icon_star">نجمة</string>
+    <string name="mundi_account_icon_music">موسيقى</string>
+    <string name="mundi_account_icon_cinema">سينما</string>
+    <string name="mundi_account_icon_sports">رياضة</string>
+    <string name="mundi_account_icon_gaming">ألعاب</string>
+    <string name="mundi_account_icon_tv">تلفاز</string>
+    <string name="mundi_account_icon_heart">قلب</string>
+    <string name="mundi_account_icon_home">منزل</string>
+    <string name="mundi_account_icon_smiley">ابتسامة</string>
+</resources>

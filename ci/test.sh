@@ -9,3 +9,7 @@ javac -d "$tmp" \
   src/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/LiteMemoryPolicy.java \
   ci/TestStability.java
 java -ea -cp "$tmp" TestStability
+javac -d "$tmp" \
+  src/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/AccountProfiles.java \
+  ci/TestAccounts.java
+java -ea -cp "$tmp" TestAccounts

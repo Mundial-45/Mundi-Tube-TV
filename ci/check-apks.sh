@@ -7,7 +7,8 @@ for abi in universal arm64-v8a armeabi-v7a; do
   info=$("$aapt" dump badging "$apk")
   [[ "$info" == "package: name='com.mundi.tubetv' versionCode='$MUNDI_CODE' "* ]]
   grep -qx "sdkVersion:'26'" <<<"$info"
-  grep -qx "application-label:'Mundi Tube TV'" <<<"$info"
+  grep -qx "application-label:'MundiTube'" <<<"$info"
+  grep -q "application-icon-" <<<"$info"
   if grep -q '^application-debuggable' <<<"$info"; then exit 1; fi
   libs=$(unzip -Z1 "$apk" | awk -F/ '/^lib\/.*\.so$/{print $2}' | LC_ALL=C sort -u | xargs)
   expected=$abi
