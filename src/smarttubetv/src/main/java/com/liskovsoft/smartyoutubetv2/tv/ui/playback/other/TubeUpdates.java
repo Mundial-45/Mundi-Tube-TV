@@ -47,17 +47,23 @@ public final class TubeUpdates {
                 try {
                     Runnable display=checker.query(true);
                     a.runOnUiThread(()->{
-                        if(!a.isDestroyed() && !a.isFinishing() && a.hasWindowFocus() &&
-                           p.getBoolean("startup",true)){
-                            p.edit().putLong("checked",System.currentTimeMillis()).apply();
-                            display.run();
+                        try {
+                            if(!a.isDestroyed() && !a.isFinishing() && a.hasWindowFocus() &&
+                               p.getBoolean("startup",true)){
+                                p.edit().putLong("checked",System.currentTimeMillis()).apply();
+                                display.run();
+                            }
+                        } catch (Throwable ignored) {
                         }
                     });
-                }catch(Exception ignored){
-                    p.edit().putLong("checked",System.currentTimeMillis()-82800000L).apply();
+                }catch(Throwable ignored){
+                    try {
+                        p.edit().putLong("checked",System.currentTimeMillis()-82800000L).apply();
+                    } catch (Throwable ignored2) {
+                    }
                 }finally{busy.set(false);}
             },"tube-startup").start();
-        }catch(Exception ignored){}
+        }catch(Throwable ignored){}
     }
     private void menu(){
         new AlertDialog.Builder(host).setTitle(s[0]+" · "+current.versionName)

@@ -1,0 +1,6 @@
+<resources>
+    <string name="mundi_blacklist_title">Blacklist</string>
+    <string name="mundi_blacklist_empty">No blocked channels</string>
+    <string name="mundi_blacklist_remove">Remove</string>
+    <string name="mundi_blacklist_clear">Clear blacklist</string>
+</resources>

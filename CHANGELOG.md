@@ -17,3 +17,10 @@ Reducción de la señal lateral en estéreo, compatibilidad con los perfiles gua
 ## 0.1.6 · Preliminar
 
 Ecualizador de diez bandas, ajuste del perfil Diálogos claros, diagnóstico de RAM y CPU, reducción automática de la memoria destinada a imágenes y aviso de actualización configurable al iniciar.
+
+## 0.1.7 · Preliminar
+
+- Arranque más resistente en televisores con poca memoria: Conscrypt antes de Glide, cancelación de la salida diferida al reabrir y registro local del último cierre inesperado en el diagnóstico de Audio.
+- Lista negra estricta en Inicio, Búsqueda y recomendaciones, con coincidencia por identificador y nombre normalizado. Persistencia inmediata y entrada Ajustes → Lista negra.
+- El actualizador heredado de SmartTube queda desactivado. Ajustes → Actualizaciones es el único canal.
+- El modo ligero ya no se activa solo por tener dos núcleos.

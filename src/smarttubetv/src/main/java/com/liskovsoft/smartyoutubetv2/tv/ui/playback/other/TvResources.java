@@ -4,6 +4,7 @@ import android.app.*;
 import android.os.Bundle;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.MemoryCategory;
+import com.liskovsoft.smartyoutubetv2.common.misc.LiteMemoryPolicy;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
 
 public final class TvResources implements Application.ActivityLifecycleCallbacks {
@@ -12,18 +13,24 @@ public final class TvResources implements Application.ActivityLifecycleCallbacks
     static int cores;
     private boolean configured;
     public static void install(Application app){
-        ActivityManager am=app.getSystemService(ActivityManager.class);
-        ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
-        am.getMemoryInfo(info);
-        memory=info.totalMem/1048576L;
-        cores=Runtime.getRuntime().availableProcessors();
-        lite=am.isLowRamDevice() || memory<=2048 || cores<=2 || am.getMemoryClass()<=96;
-        app.registerActivityLifecycleCallbacks(new TvResources());
+        try {
+            ActivityManager am=app.getSystemService(ActivityManager.class);
+            ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
+            am.getMemoryInfo(info);
+            memory=info.totalMem/1048576L;
+            cores=Runtime.getRuntime().availableProcessors();
+            lite=LiteMemoryPolicy.useLite(am.isLowRamDevice(), memory, am.getMemoryClass());
+            app.registerActivityLifecycleCallbacks(new TvResources());
+        } catch (Throwable ignored) {
+        }
     }
     public void onActivityCreated(Activity a,Bundle b){
         if(!configured && lite){
             configured=true;
-            Glide.get(a.getApplicationContext()).setMemoryCategory(MemoryCategory.LOW);
+            try {
+                Glide.get(a.getApplicationContext()).setMemoryCategory(MemoryCategory.LOW);
+            } catch (Throwable ignored) {
+            }
         }
     }
     public void onActivityResumed(Activity a){

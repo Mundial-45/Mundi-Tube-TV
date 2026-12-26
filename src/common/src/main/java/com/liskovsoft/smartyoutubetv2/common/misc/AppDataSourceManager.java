@@ -9,6 +9,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AboutSimple
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AutoFrameRateSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.ChannelBlacklistSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.SponsorBlockSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.DeArrowSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.GeneralSettingsPresenter;
@@ -46,6 +47,10 @@ public class AppDataSourceManager {
         if (updates != null) settingItems.add(new SettingsItem(context.getString(R.string.tube_updates), () -> updates.open(context), R.drawable.settings_about));
         if (audioSettings != null) settingItems.add(new SettingsItem(
                 context.getString(R.string.mundi_audio_title), () -> audioSettings.open(context), R.drawable.settings_player));
+        settingItems.add(new SettingsItem(
+                context.getString(R.string.mundi_blacklist_title),
+                () -> ChannelBlacklistSettingsPresenter.instance(context).show(),
+                R.drawable.settings_block));
 
         settingItems.add(new SettingsItem(
                 context.getString(R.string.settings_accounts), () -> AccountSettingsPresenter.instance(context).show(), R.drawable.settings_account));

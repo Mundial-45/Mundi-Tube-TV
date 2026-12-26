@@ -22,9 +22,11 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
+import com.liskovsoft.smartyoutubetv2.common.misc.CrashLog;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.ui.adddevice.AddDeviceActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity;
@@ -58,18 +60,7 @@ public class MainApplication extends MultiDexApplication implements Configuratio
     @Override
     public void onCreate() {
         super.onCreate();
-        com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.TvResources.install(this);
-        com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager.audioSettings =
-                com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.AudioPanel::openSettings;
-        com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager.updates = com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.TubeUpdates::open;
-
-        // ByeByeDPI fix
-        // https://android-review.googlesource.com/c/platform/external/conscrypt/+/89408/
-        // NOTE: Android 10+ (API 29+) uses system Conscrypt TLS; custom Security providers are unnecessary
-        // NOTE: May cause 'Unexpected playback error null'
-        //if (Build.VERSION.SDK_INT < 29 && Conscrypt.isAvailable()) {
-        //    Security.insertProviderAt(Conscrypt.newProvider(), 1);
-        //}
+        setupGlobalExceptionHandler();
 
         // Important: Initialize the native Conscrypt provider BEFORE reading any configs/SharedPreferences.
         // Otherwise, early disk I/O shifts the ClassLoader on some Android TV devices, causing silent JNI linking errors.
@@ -88,7 +79,19 @@ public class MainApplication extends MultiDexApplication implements Configuratio
             }
         }
 
-        setupGlobalExceptionHandler();
+        try {
+            Utils.cancelFinishTheApp(this);
+        } catch (Throwable ignored) {
+        }
+
+        try {
+            com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.TvResources.install(this);
+        } catch (Throwable ignored) {
+        }
+        com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager.audioSettings =
+                com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.AudioPanel::openSettings;
+        com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager.updates = com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.TubeUpdates::open;
+
         setupViewManager();
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
         ExoMediaSourceFactory.installSabrLiveHead();
@@ -161,6 +164,11 @@ public class MainApplication extends MultiDexApplication implements Configuratio
 
             applyCrashFixes(e);
             //e = wrapWithAdditionalInfo(e);
+
+            try {
+                CrashLog.write(getCacheDir(), System.currentTimeMillis(), t, e);
+            } catch (Throwable ignored) {
+            }
 
             defaultHandler.uncaughtException(t, e);
         });
