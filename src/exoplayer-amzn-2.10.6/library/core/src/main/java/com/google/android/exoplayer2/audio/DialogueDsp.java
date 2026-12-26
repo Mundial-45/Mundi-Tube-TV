@@ -45,9 +45,16 @@ public final class DialogueDsp {
         float presence = db(p[3] + .07f*p[1]), treble = db(p[4]);
         float level = db(p[7]), threshold = 26000 - 210*p[5];
         float left = 1 - Math.max(0,p[8])/100f, right = 1 + Math.min(0,p[8])/100f;
+        // Positive reduction attenuates only the stereo difference, never the centre.
+        float narrow = p.length>10 ? Math.min(100,Math.max(0,p[10]))*.005f : 0;
         while (in.remaining() >= channels * 2) {
             float l = filter(in.getShort(),0,a,b,c,bass,mid,presence,treble);
             float r = channels == 1 ? l : filter(in.getShort(),1,a,b,c,bass,mid,presence,treble);
+            if (channels == 2 && narrow > 0) {
+                float cross = (l-r)*narrow;
+                l -= cross;
+                r += cross;
+            }
             if (p[9] != 0) l = r = (l+r)*.5f;
             float peak = Math.max(Math.abs(l),Math.abs(r));
             envelope += (peak-envelope) * (peak > envelope ? 500f : 5f) / rate;

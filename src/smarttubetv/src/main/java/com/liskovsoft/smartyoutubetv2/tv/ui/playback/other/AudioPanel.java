@@ -14,13 +14,13 @@ import java.util.*;
 
 public final class AudioPanel {
     private static final int[][] presets = {
-        new int[10], {1,80,-3,2,0,50,1,0,0,0}, {1,60,-2,1,1,45,0,0,0,0},
+        new int[11], {1,80,-3,2,0,50,1,0,0,0}, {1,60,-2,1,1,45,0,0,0,0},
         {1,55,1,1,0,65,0,0,0,0}, {1,45,-1,2,1,30,1,0,0,0},
         {1,75,-4,2,0,55,1,0,0,0}, {1,0,2,0,2,10,0,0,0,0},
         {1,35,-1,1,2,45,1,0,0,0}, {1,65,-6,1,-2,95,1,-5,0,0}
     };
-    private static final int[] min = {0,0,-12,-12,-12,0,0,-12,-100,0};
-    private static final int[] max = {1,100,12,12,12,100,1,12,100,1};
+    private static final int[] min = {0,0,-12,-12,-12,0,0,-12,-100,0,0};
+    private static final int[] max = {1,100,12,12,12,100,1,12,100,1,100};
     private static String[] scopes = {"app"};
     private final Context context;
     private final SharedPreferences prefs;
@@ -34,6 +34,7 @@ public final class AudioPanel {
         panel.values = resolve(panel.prefs,panel.selected);
         panel.show();
     }
+    private static String active;
     private String selected;
     private int[] values;
     private Button profile;
@@ -44,12 +45,12 @@ public final class AudioPanel {
 
     private static int[] read(SharedPreferences prefs, String key) {
         String[] parts = prefs.getString(key,"").split(",");
-        int[] v = new int[10];
-        if (parts.length == v.length) {
+        int[] v = new int[11];
+        if (parts.length == 10 || parts.length == v.length) {
             try {
-                for (int i=0;i<v.length;i++)
+                for (int i=0;i<parts.length;i++)
                     v[i] = Math.max(min[i],Math.min(max[i],Integer.parseInt(parts[i])));
-            } catch (NumberFormatException ignored) { return new int[10]; }
+            } catch (NumberFormatException ignored) { return new int[11]; }
         }
         return v;
     }
@@ -62,15 +63,16 @@ public final class AudioPanel {
             if (key == null || !p.contains(key)) continue;
             String name = p.getString(key,"");
             if (name.startsWith("user:") && !p.contains(name)) continue;
-            p.edit().putString("last",name).apply();
+            active=name;
             MundiProcessor.settings = resolve(p,name);
             return;
         }
-        MundiProcessor.settings = resolve(p,p.getString("last","0"));
+        active=p.getString("last","0");
+        MundiProcessor.settings = resolve(p,active);
     }
 
     private static int[] resolve(SharedPreferences p,String name) {
-        for (int i=0;i<presets.length;i++) if (name.equals(""+i)) return presets[i].clone();
+        for (int i=0;i<presets.length;i++) if (name.equals(""+i)) return Arrays.copyOf(presets[i],11);
         return read(p,name);
     }
 
@@ -78,8 +80,8 @@ public final class AudioPanel {
         context=c;
         prefs=store(c);
         labels=c.getResources().getStringArray(R.array.mundi);
-        selected=prefs.getString("last","0");
-        values=MundiProcessor.settings.clone();
+        selected=active==null ? prefs.getString("last","0") : active;
+        values=Arrays.copyOf(MundiProcessor.settings,11);
         list=new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(24,18,24,24);
@@ -93,7 +95,7 @@ public final class AudioPanel {
     }
 
     private void save(String name) {
-        selected=name;
+        selected=active=name;
         MundiProcessor.settings=values.clone();
         SharedPreferences.Editor edit=prefs.edit().putString("last",name);
         if (name.startsWith("user:") || name.equals("custom"))
@@ -137,16 +139,16 @@ public final class AudioPanel {
         bar.setMax(max[i]-min[i]);
         bar.setProgress(values[i]-min[i]);
         bar.setKeyProgressIncrement(max[i]>20 && min[i]==0 ? 5 : 1);
-        String suffix=i==1||i==5||i==8 ? "%" : " dB";
-        text.setText(labels[i+1]+"   "+values[i]+suffix);
-        bar.setContentDescription(labels[i+1]);
+        String suffix=i==1||i==5||i==8||i==10 ? "%" : " dB";
+        text.setText(labels[i==10 ? 31 : i+1]+"   "+values[i]+suffix);
+        bar.setContentDescription(labels[i==10 ? 31 : i+1]);
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onStartTrackingTouch(SeekBar s){}
             public void onStopTrackingTouch(SeekBar s){}
             public void onProgressChanged(SeekBar s,int n,boolean user){
                 if (!user) return;
                 values[i]=n+min[i];
-                text.setText(labels[i+1]+"   "+values[i]+suffix);
+                text.setText(labels[i==10 ? 31 : i+1]+"   "+values[i]+suffix);
                 save("custom");
             }
         });
@@ -160,19 +162,20 @@ public final class AudioPanel {
         status.setTextColor(0xff78ead8);
         status.setText(labels[21]+(android.os.SystemClock.elapsedRealtime()-MundiProcessor.lastPcm>2000 ? "\n"+labels[22] : ""));
         list.addView(status);
-        for(int i=0;i<10;i++){
+        for(int i=0;i<values.length;i++){
+            if(i==10 && values[9]!=0)continue;
             final int k=i;
             if(max[i]!=1) {
                 if(values[0]!=0) slider(i);
             } else if(i==0 || values[0]!=0) {
                 CheckBox box=new CheckBox(context);
                 box.setTextColor(Color.WHITE);
-                box.setText(labels[i+1]);
+                box.setText(labels[i==10 ? 31 : i+1]);
                 box.setChecked(values[i]!=0);
                 box.setOnCheckedChangeListener((v,on)->{
                     values[k]=on?1:0;
                     save("custom");
-                    if(k==0) render();
+                    if(k==0 || k==9) render();
                 });
                 list.addView(box);
             }
@@ -207,7 +210,7 @@ public final class AudioPanel {
                 render();
             });
         }
-        button(labels[29],()->{values=new int[10];save("0");render();});
+        button(labels[29],()->{values=new int[11];save("0");render();});
         button(labels[30],this::diagnostics);
         profile.requestFocus();
     }

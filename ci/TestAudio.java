@@ -35,6 +35,13 @@ class TestAudio {
                 while(out.hasRemaining()) {assert out.getShort()==0;out.getShort();}
             }
         }
+        for(int reduction:new int[]{0,50,100}){
+            ByteBuffer pair=ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN);
+            pair.putShort((short)4000).putShort((short)-4000).putShort((short)3000).putShort((short)3000);
+            ByteBuffer y=process(pair.flip(),new int[]{1,0,0,0,0,0,0,0,0,0,reduction},2,48000);
+            assert y.getShort()==4000-40*reduction && y.getShort()==-4000+40*reduction;
+            assert y.getShort()==3000 && y.getShort()==3000;
+        }
         assert energy(2200,100)>1.5*energy(2200,0);
         assert energy(80,100)<.8*energy(80,0);
         System.out.println("PASS: bypass, frame count, peak, mono, pan, voice response");

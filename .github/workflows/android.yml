@@ -62,3 +62,21 @@ jobs:
         if: inputs.validated
         env:
           GH_TOKEN: ${{ github.token }}
+  candidate:
+    if: github.ref == 'refs/heads/desarrollo' && github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned
+          path: input
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -f input/*.apk
+          git commit -m "Unsigned candidate $MUNDI_CODE [skip ci]"
+          git push origin HEAD:refs/heads/ci/candidate-$MUNDI_CODE
