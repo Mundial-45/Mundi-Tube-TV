@@ -13,3 +13,7 @@ Reducción de la señal lateral en estéreo, compatibilidad con los perfiles gua
 - Ajustes → Actualizaciones con filtro opcional de versiones preliminares, notas de versión y confirmación de instalación.
 - Verificación de SHA-256, paquete, firma y versión antes de abrir el instalador.
 - Copias independientes de Personalizado y recuperación del foco al cambiar el procesamiento o Mono.
+
+## 0.1.6 · Preliminar
+
+Ecualizador de diez bandas, ajuste del perfil Diálogos claros, diagnóstico de RAM y CPU, reducción automática de la memoria destinada a imágenes y aviso de actualización configurable al iniciar.

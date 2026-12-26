@@ -19,3 +19,9 @@ Los perfiles de diez valores se leen con reducción cero. El perfil aplicado aut
 ### Modos y limitaciones
 
 Esta versión utiliza una única cadena ligera. Detecta la recepción reciente de PCM y muestra el estado de memoria reducida en el diagnóstico. No elige automáticamente un modelo de IA. La capacidad de ejecutar un modelo depende también del coste por bloque, la ventana temporal y la disponibilidad real del acelerador. La cantidad de RAM por sí sola no acredita esa capacidad.
+
+## Ecualizador 0.1.6
+
+El ecualizador encadena diez filtros de pico biquad de Q 1,41 para cada canal. Centros en 31, 63, 125, 250 y 500 Hz y 1, 2, 4, 8 y 16 kHz. Rango de −12 a +12 dB por banda. El ajuste modifica también frecuencias vecinas. Los coeficientes se reutilizan hasta que cambian los parámetros o la frecuencia de muestreo. Las bandas planas y las que alcanzan o superan Nyquist no se procesan. La etapa precede a la reducción estéreo y al limitador. Original conserva la salida sin filtrar.
+
+Diálogos claros atenúa 250 Hz en 2 dB y realza 2 y 4 kHz en 2 y 1 dB. Reduce la diferencia estéreo un 20 %. Son cambios de timbre y posición, sin separación de fuentes. La ventaja subjetiva depende de la mezcla. Los perfiles anteriores de 10 u 11 parámetros se leen con las diez bandas en cero.

@@ -30,3 +30,10 @@ La consulta manual usa la API pública de GitHub. Si falla, revisa la red y la f
 ## Perfiles independientes
 
 Cuando asocias Personalizado a un vídeo, canal, tipo o toda la aplicación, se guarda una copia de los valores actuales. Modificar otro vídeo no cambia esa copia. Un perfil con nombre sigue vinculado por nombre para poder actualizar todas sus asociaciones al sobrescribirlo. Las antiguas asociaciones a Personalizado siguen apuntando al ajuste compartido hasta que las vuelvas a asignar.
+
+## Versión 0.1.6
+
+- En 0.1.5 marca **Incluir versiones preliminares** y pulsa **Buscar ahora**. Elige Descargar y confirma la instalación en Android. En la nueva versión el aviso de inicio respeta ese mismo canal y se puede desactivar en Actualizaciones.
+- Durante un vídeo abre Audio y elige Diálogos claros. Pulsa **+ Ecualizador de 10 bandas** y ajusta cada frecuencia con izquierda y derecha. Guarda un perfil por nombre para recuperarlo. **Poner bandas a cero** conserva los demás ajustes.
+- Si el diálogo suena áspero baja 4 kHz. Si se pierde con los graves prueba −2 dB en 250 Hz antes de subir la ganancia. Si el canal de voz está a un lado, reduce la atenuación lateral a cero.
+- El diagnóstico de Audio muestra memoria total, procesadores disponibles y estado del modo ligero. Con memoria limitada se reducen las cachés de Glide y se retrasa el aviso de actualización. No cambia la resolución del vídeo.
