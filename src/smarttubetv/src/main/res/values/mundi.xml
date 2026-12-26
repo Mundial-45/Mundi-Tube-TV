@@ -32,5 +32,8 @@
     <item>Reset</item>
     <item>Share diagnostics</item>
     <item>Stereo side reduction</item>
+    <item>10-band EQ</item>
+    <item>Flat EQ</item>
+    <item>Reduced image cache</item>
 </string-array>
 </resources>

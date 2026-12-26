@@ -19,7 +19,25 @@ class TestAudio {
         return total;
     }
 
+    static void bands(){
+        int band=11;
+        for(int hz:new int[]{31,63,125,250,500,1000,2000,4000,8000,16000}){
+            ByteBuffer input=ByteBuffer.allocate(96000).order(ByteOrder.LITTLE_ENDIAN);
+            for(int i=0;i<48000;i++)input.putShort((short)(2000*Math.sin(2*Math.PI*i*hz/48000)));
+            for(int db:new int[]{-12,0,12}){
+                int[] settings=new int[21];settings[0]=1;settings[band]=db;
+                ByteBuffer y=process(input.rewind(),settings,1,48000);
+                double rms=0;
+                for(int i=24000;i<48000;i++){double x=y.getShort(i*2);rms+=x*x;}
+                double measured=10*Math.log10(rms/(24000*2000000.));
+                assert Math.abs(measured-db)<0.1:hz+" "+measured;
+            }
+            band++;
+        }
+        System.out.println("PASS: 10 bands, -12/0/12 dB within 0.1 dB");
+    }
     public static void main(String[] args) {
+        bands();
         for(int rate:new int[]{44100,48000}) for(int channels:new int[]{1,2}) {
             ByteBuffer in=ByteBuffer.allocate(rate*channels*2).order(ByteOrder.LITTLE_ENDIAN);
             new Random(42).nextBytes(in.array());

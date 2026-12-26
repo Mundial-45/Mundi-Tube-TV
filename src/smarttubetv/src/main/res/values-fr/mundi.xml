@@ -32,5 +32,8 @@
     <item>Réinitialiser</item>
     <item>Partager le diagnostic</item>
     <item>Réduction des côtés stéréo</item>
+    <item>Égaliseur 10 bandes</item>
+    <item>Remettre à zéro</item>
+    <item>Cache d’images réduit</item>
 </string-array>
 </resources>

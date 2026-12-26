@@ -32,5 +32,8 @@
     <item>Restablecer</item>
     <item>Compartir diagnóstico</item>
     <item>Reducción de los laterales estéreo</item>
+    <item>Ecualizador de 10 bandas</item>
+    <item>Poner bandas a cero</item>
+    <item>Caché de imágenes reducida</item>
 </string-array>
 </resources>

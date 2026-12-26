@@ -7,12 +7,52 @@ public final class DialogueDsp {
     private final float[] low = new float[2], body = new float[2], speech = new float[2];
     private float envelope, average, gain = 1;
     private int[] previous;
+    private static final int[] hz={31,63,125,250,500,1000,2000,4000,8000,16000};
+    private final double[] coeff=new double[50], state=new double[40];
+    private final int[] bands=new int[10];
+    private int count, sampleRate;
+
+    // Peaking EQ, transposed direct form II. Skip flat bands and frequencies above Nyquist.
+    private void configure(int rate,int[] settings) {
+        count=0;
+        if(rate!=sampleRate)java.util.Arrays.fill(state,0);
+        sampleRate=rate;
+        for(int i=0;i<10;i++){
+            int gain=settings.length>11+i?settings[11+i]:0;
+            if(gain==0 || hz[i]*2>=rate){
+                java.util.Arrays.fill(state,i*4,i*4+4,0);
+                continue;
+            }
+            bands[count++]=i;
+            double a=Math.pow(10,gain/40.0), w=2*Math.PI*hz[i]/rate;
+            double alpha=Math.sin(w)/(2*1.41), norm=1/(1+alpha/a);
+            int k=i*5;
+            coeff[k]=(1+alpha*a)*norm;
+            coeff[k+1]=-2*Math.cos(w)*norm;
+            coeff[k+2]=(1-alpha*a)*norm;
+            coeff[k+3]=coeff[k+1];
+            coeff[k+4]=(1-alpha/a)*norm;
+        }
+    }
+
+    private float equalize(float sample,int channel){
+        double x=sample;
+        for(int n=0;n<count;n++){
+            int i=bands[n], k=i*5, j=i*4+channel*2;
+            double y=coeff[k]*x+state[j];
+            state[j]=coeff[k+1]*x-coeff[k+3]*y+state[j+1];
+            state[j+1]=coeff[k+2]*x-coeff[k+4]*y;
+            x=y;
+        }
+        return (float)x;
+    }
 
     public void reset() {
         for (int i = 0; i < 2; i++) low[i] = body[i] = speech[i] = 0;
         envelope = average = 0;
         gain = 1;
         previous = null;
+        java.util.Arrays.fill(state,0);
     }
 
     private static float pole(int hz, int rate) {
@@ -39,6 +79,7 @@ public final class DialogueDsp {
             out.put(in);
             return;
         }
+        if(previous!=p || sampleRate!=rate) configure(rate,p);
         previous = p;
         float a = pole(220,rate), b = pole(950,rate), c = pole(4000,rate);
         float bass = db(p[2] - .05f*p[1]), mid = db(p[3]);
@@ -50,6 +91,10 @@ public final class DialogueDsp {
         while (in.remaining() >= channels * 2) {
             float l = filter(in.getShort(),0,a,b,c,bass,mid,presence,treble);
             float r = channels == 1 ? l : filter(in.getShort(),1,a,b,c,bass,mid,presence,treble);
+            if(count>0){
+                l=equalize(l,0);
+                r=channels==2?equalize(r,1):l;
+            }
             if (channels == 2 && narrow > 0) {
                 float cross = (l-r)*narrow;
                 l -= cross;

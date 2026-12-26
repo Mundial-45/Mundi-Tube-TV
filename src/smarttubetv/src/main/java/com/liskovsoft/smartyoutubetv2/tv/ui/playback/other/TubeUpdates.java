@@ -36,11 +36,34 @@ public final class TubeUpdates {
         try { new TubeUpdates((Activity)c).menu(); }
         catch(Exception ex){ Toast.makeText(c,R.string.app_name,Toast.LENGTH_SHORT).show(); }
     }
+    static void atStart(Activity a){
+        try {
+            TubeUpdates checker=new TubeUpdates(a);
+            SharedPreferences p=checker.prefs;
+            long delta=System.currentTimeMillis()-p.getLong("checked",0);
+            if(!p.getBoolean("startup",true) || (delta>=0 && delta<86400000L) ||
+                    !busy.compareAndSet(false,true))return;
+            new Thread(()->{
+                try {
+                    Runnable display=checker.query(true);
+                    a.runOnUiThread(()->{
+                        if(!a.isDestroyed() && !a.isFinishing() && a.hasWindowFocus() &&
+                           p.getBoolean("startup",true)){
+                            p.edit().putLong("checked",System.currentTimeMillis()).apply();
+                            display.run();
+                        }
+                    });
+                }catch(Exception ignored){
+                    p.edit().putLong("checked",System.currentTimeMillis()-82800000L).apply();
+                }finally{busy.set(false);}
+            },"tube-startup").start();
+        }catch(Exception ignored){}
+    }
     private void menu(){
         new AlertDialog.Builder(host).setTitle(s[0]+" · "+current.versionName)
-            .setMultiChoiceItems(new String[]{s[2]},new boolean[]{prefs.getBoolean("preview",false)},
-                (d,i,on)->prefs.edit().putBoolean("preview",on).apply())
-            .setPositiveButton(s[1],(d,i)->task(s[3],this::query))
+            .setMultiChoiceItems(new String[]{s[2],s[11]},new boolean[]{prefs.getBoolean("preview",false),prefs.getBoolean("startup",true)},
+                (d,i,on)->prefs.edit().putBoolean(i==0?"preview":"startup",on).remove("checked").apply())
+            .setPositiveButton(s[1],(d,i)->task(s[3],()->query(false)))
             .setNegativeButton(android.R.string.cancel,null).show();
     }
     private void notice(String text){
@@ -88,11 +111,11 @@ public final class TubeUpdates {
         }
         return best;
     }
-    private Runnable query() throws Exception {
+    private Runnable query(boolean quiet) throws Exception {
         ByteArrayOutputStream data=new ByteArrayOutputStream();
         get("https://api.github.com/repos/"+REPO+"/releases?per_page=30",data,4000000);
         JSONObject release=select(new JSONArray(data.toString("UTF-8")),current.versionCode,prefs.getBoolean("preview",false));
-        if(release==null)return ()->notice(s[4]);
+        if(release==null)return ()->{if(!quiet)notice(s[4]);};
         String tag=release.getString("tag_name");
         String notes=release.optString("body","").split("MIT License",2)[0].trim();
         String message=notes.substring(0,Math.min(1500,notes.length()));
