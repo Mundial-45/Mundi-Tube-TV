@@ -243,7 +243,7 @@ public final class AudioPanel {
         android.app.ActivityManager am=(android.app.ActivityManager)
                 context.getSystemService(Context.ACTIVITY_SERVICE);
         Runtime runtime=Runtime.getRuntime();
-        String report="Mundi Tube TV\nAPI "+android.os.Build.VERSION.SDK_INT+
+        String report="MundiTube\nAPI "+android.os.Build.VERSION.SDK_INT+
                 "\nABI "+android.os.Build.SUPPORTED_ABIS[0]+
                 "\nLow RAM "+am.isLowRamDevice()+"\nRAM MiB "+TvResources.memory+"\nCPU "+TvResources.cores+"\nLight "+TvResources.lite+
                 "\nHeap MiB "+((runtime.totalMemory()-runtime.freeMemory())/1048576)+

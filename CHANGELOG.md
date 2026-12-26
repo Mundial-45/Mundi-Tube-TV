@@ -18,6 +18,14 @@ Reducción de la señal lateral en estéreo, compatibilidad con los perfiles gua
 
 Ecualizador de diez bandas, ajuste del perfil Diálogos claros, diagnóstico de RAM y CPU, reducción automática de la memoria destinada a imágenes y aviso de actualización configurable al iniciar.
 
+## 0.1.8 · Preliminar
+
+- Nombre visible de la aplicación: MundiTube.
+- Icono PNG del lanzador en las densidades habituales y banner de Android TV, para que el instalador muestre MundiTube.
+- Barra de búsqueda superior de aproximadamente un tercio del ancho, con foco de mando y textos Buscar / Search / Rechercher / بحث. Apertura y cierre de la búsqueda sin el salto entre tareas.
+- El icono de cuenta sale de la barra superior. Las cuentas añadidas aparecen al final de la barra lateral, una por fila, y al pulsarlas se cambia de cuenta.
+- Ajustes → Cuentas permite cambiar el nombre y el icono de cada cuenta. Esos datos se guardan en app_prefs.
+
 ## 0.1.7 · Preliminar
 
 - Arranque más resistente en televisores con poca memoria: Conscrypt antes de Glide, cancelación de la salida diferida al reabrir y registro local del último cierre inesperado en el diagnóstico de Audio.

@@ -1,0 +1,20 @@
+<resources>
+    <string name="mundi_search_hint">Rechercher…</string>
+    <string name="mundi_account_customize">Personnaliser</string>
+    <string name="mundi_account_rename">Changer le nom</string>
+    <string name="mundi_account_reset_name">Rétablir le nom d\'origine</string>
+    <string name="mundi_account_change_icon">Changer l\'icône</string>
+    <string name="mundi_account_active">●</string>
+    <string name="mundi_account_icon_default">Par défaut</string>
+    <string name="mundi_account_icon_family">Famille</string>
+    <string name="mundi_account_icon_kids">Enfants</string>
+    <string name="mundi_account_icon_star">Étoile</string>
+    <string name="mundi_account_icon_music">Musique</string>
+    <string name="mundi_account_icon_cinema">Cinéma</string>
+    <string name="mundi_account_icon_sports">Sport</string>
+    <string name="mundi_account_icon_gaming">Jeux</string>
+    <string name="mundi_account_icon_tv">TV</string>
+    <string name="mundi_account_icon_heart">Cœur</string>
+    <string name="mundi_account_icon_home">Maison</string>
+    <string name="mundi_account_icon_smiley">Sourire</string>
+</resources>

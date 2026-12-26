@@ -29,6 +29,6 @@ done
 cd dist
 base="https://github.com/Mundial-45/Mundi-Tube-TV/releases/download/v0.1.$MUNDI_CODE/Mundi-Tube-TV"
 cat > update.json <<JSON
-{"package":{"downloadUrl":"$base.apk","downloadUrlList_arm64-v8a":["$base-arm64.apk"],"downloadUrlList_armeabi-v7a":["$base-armv7.apk"]},"0.1.$MUNDI_CODE":{"versionCode":$MUNDI_CODE,"changelog":["Mundi Tube TV · 0.1.$MUNDI_CODE"]}}
+{"package":{"downloadUrl":"$base.apk","downloadUrlList_arm64-v8a":["$base-arm64.apk"],"downloadUrlList_armeabi-v7a":["$base-armv7.apk"]},"0.1.$MUNDI_CODE":{"versionCode":$MUNDI_CODE,"changelog":["MundiTube · 0.1.$MUNDI_CODE"]}}
 JSON
 sha256sum *.apk update.json >SHA256SUMS

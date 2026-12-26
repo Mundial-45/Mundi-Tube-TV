@@ -57,7 +57,7 @@ android {
         applicationId "app.smarttube"
         minSdkVersion 26
         targetSdkVersion project.properties.targetSdkVersion
-        versionCode = (System.getenv("MUNDI_CODE") ?: "7").toInteger()
+        versionCode = (System.getenv("MUNDI_CODE") ?: "8").toInteger()
         versionName "0.1.$versionCode"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
