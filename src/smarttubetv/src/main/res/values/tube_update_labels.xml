@@ -1,0 +1,13 @@
+<resources><string-array name="tube_update_labels">
+    <item>Updates</item>
+    <item>Check now</item>
+    <item>Include previews</item>
+    <item>Checking releases…</item>
+    <item>No newer version on this channel</item>
+    <item>Download</item>
+    <item>Downloading and verifying…</item>
+    <item>Install</item>
+    <item>Allow installation from Mundi Tube TV and check again</item>
+    <item>Unable to check or verify the update</item>
+    <item>Activity unavailable</item>
+</string-array></resources>

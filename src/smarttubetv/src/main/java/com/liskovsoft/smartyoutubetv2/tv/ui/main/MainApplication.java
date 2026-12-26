@@ -60,6 +60,7 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         super.onCreate();
         com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager.audioSettings =
                 com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.AudioPanel::openSettings;
+        com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager.updates = com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.TubeUpdates::open;
 
         // ByeByeDPI fix
         // https://android-review.googlesource.com/c/platform/external/conscrypt/+/89408/

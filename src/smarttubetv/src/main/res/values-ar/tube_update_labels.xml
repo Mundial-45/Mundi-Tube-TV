@@ -1,0 +1,13 @@
+<resources><string-array name="tube_update_labels">
+    <item>التحديثات</item>
+    <item>تحقق الآن</item>
+    <item>تضمين الإصدارات التجريبية</item>
+    <item>جار البحث…</item>
+    <item>لا يتوفر إصدار أحدث على هذه القناة</item>
+    <item>تنزيل</item>
+    <item>جار التنزيل والتحقق…</item>
+    <item>تثبيت</item>
+    <item>اسمح بالتثبيت من Mundi Tube TV ثم أعد البحث</item>
+    <item>تعذر البحث أو التحقق من التحديث</item>
+    <item>الإجراء غير متاح</item>
+</string-array></resources>

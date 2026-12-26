@@ -28,6 +28,7 @@ public class AppDataSourceManager {
     private static AppDataSourceManager sInstance;
     public interface AudioSettings { void open(Context context); }
     public static AudioSettings audioSettings;
+    public static AudioSettings updates;
 
     private AppDataSourceManager() {
     }
@@ -42,6 +43,7 @@ public class AppDataSourceManager {
 
     public List<SettingsItem> getSettingItems(Context context) {
         List<SettingsItem> settingItems = new ArrayList<>();
+        if (updates != null) settingItems.add(new SettingsItem(context.getString(R.string.tube_updates), () -> updates.open(context), R.drawable.settings_about));
         if (audioSettings != null) settingItems.add(new SettingsItem(
                 context.getString(R.string.mundi_audio_title), () -> audioSettings.open(context), R.drawable.settings_player));
 

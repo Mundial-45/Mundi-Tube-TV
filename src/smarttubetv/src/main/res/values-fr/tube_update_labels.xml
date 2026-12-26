@@ -1,0 +1,13 @@
+<resources><string-array name="tube_update_labels">
+    <item>Mises à jour</item>
+    <item>Rechercher</item>
+    <item>Inclure les préversions</item>
+    <item>Recherche en cours…</item>
+    <item>Aucune version plus récente sur ce canal</item>
+    <item>Télécharger</item>
+    <item>Téléchargement et vérification…</item>
+    <item>Installer</item>
+    <item>Autorisez les installations depuis Mundi Tube TV puis relancez la recherche</item>
+    <item>Recherche ou vérification impossible</item>
+    <item>Action indisponible</item>
+</string-array></resources>

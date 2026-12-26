@@ -21,7 +21,7 @@ public final class AudioPanel {
     };
     private static final int[] min = {0,0,-12,-12,-12,0,0,-12,-100,0,0};
     private static final int[] max = {1,100,12,12,12,100,1,12,100,1,100};
-    private static String[] scopes = {"app"};
+    private static String[] scopes = {null,null,null,"app"};
     private final Context context;
     private final SharedPreferences prefs;
     private final LinearLayout list;
@@ -31,6 +31,7 @@ public final class AudioPanel {
     public static void openSettings(Context context) {
         AudioPanel panel = new AudioPanel(context);
         panel.keys = new String[]{null,null,null,"app"};
+        panel.selected=panel.prefs.getString("app",panel.prefs.getString("last","0"));
         panel.values = resolve(panel.prefs,panel.selected);
         panel.show();
     }
@@ -44,7 +45,7 @@ public final class AudioPanel {
     }
 
     private static int[] read(SharedPreferences prefs, String key) {
-        String[] parts = prefs.getString(key,"").split(",");
+        String[] parts = (key.startsWith("snapshot:") ? key.substring(9) : prefs.getString(key,"")).split(",");
         int[] v = new int[11];
         if (parts.length == 10 || parts.length == v.length) {
             try {
@@ -92,6 +93,10 @@ public final class AudioPanel {
         if (id.startsWith("user:")) return id.substring(5);
         for (int i=0;i<presets.length;i++) if (id.equals(""+i)) return labels[11+i];
         return labels[20];
+    }
+
+    static String binding(String selected,int[] values) {
+        return selected.equals("custom") ? "snapshot:"+Arrays.toString(values).replaceAll("[^0-9,-]","") : selected;
     }
 
     private void save(String name) {
@@ -169,13 +174,14 @@ public final class AudioPanel {
                 if(values[0]!=0) slider(i);
             } else if(i==0 || values[0]!=0) {
                 CheckBox box=new CheckBox(context);
+                box.setTag("toggle"+k);
                 box.setTextColor(Color.WHITE);
                 box.setText(labels[i==10 ? 31 : i+1]);
                 box.setChecked(values[i]!=0);
                 box.setOnCheckedChangeListener((v,on)->{
                     values[k]=on?1:0;
                     save("custom");
-                    if(k==0 || k==9) render();
+                    if(k==0 || k==9) { render(); list.findViewWithTag("toggle"+k).requestFocus(); }
                 });
                 list.addView(box);
             }
@@ -205,8 +211,9 @@ public final class AudioPanel {
             String key=keys[i];
             if(key==null) continue;
             button(labels[25+i]+" · "+(prefs.contains(key)?title(prefs.getString(key,"")):"—"),()->{
-                if(prefs.contains(key) && selected.equals(prefs.getString(key,""))) prefs.edit().remove(key).apply();
-                else prefs.edit().putString(key,selected).apply();
+                String value=binding(selected,values);
+                if(value.equals(prefs.getString(key,""))) prefs.edit().remove(key).apply();
+                else prefs.edit().putString(key,value).apply();
                 render();
             });
         }
