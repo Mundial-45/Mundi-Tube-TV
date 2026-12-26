@@ -8,6 +8,13 @@ Cliente Android TV en desarrollo para Android 8 o posterior. Paquete `com.mundi.
 - [Procesamiento y límites de audio](AUDIO.md)
 - [Android Studio, firma y publicación](BUILD.md)
 - [Cambios](CHANGELOG.md)
+- [Dependencias y procedencia](DEPENDENCIES.md)
+
+## Descarga preliminar 0.1.4
+
+[Universal](https://github.com/Mundial-45/Mundi-Tube-TV/releases/download/v0.1.4/Mundi-Tube-TV.apk) · [ARM64](https://github.com/Mundial-45/Mundi-Tube-TV/releases/download/v0.1.4/Mundi-Tube-TV-arm64.apk) · [ARMv7](https://github.com/Mundial-45/Mundi-Tube-TV/releases/download/v0.1.4/Mundi-Tube-TV-armv7.apk) · [Sumas SHA-256](https://github.com/Mundial-45/Mundi-Tube-TV/releases/download/v0.1.4/SHA256SUMS)
+
+Elige Universal si desconoces la arquitectura del sistema Android. Las tres ediciones tienen la misma identidad y certificado. No hace falta instalar las tres. Para instalar por ADB usa `adb install -r Mundi-Tube-TV.apk`. Acepta la instalación en el televisor y abre Mundi Tube TV desde Aplicaciones. La versión preliminar permite evaluar audio y navegación. Antes de vincular una cuenta revisa las limitaciones de validación.
 
 ## Procedencia
 

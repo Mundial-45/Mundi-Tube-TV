@@ -8,3 +8,13 @@
 6. Si falta señal PCM, reanuda el vídeo y vuelve a abrir Audio. Prueba una pista estéreo y desactiva la salida directa al receptor si está disponible. Ajusta el retardo en las opciones de audio heredadas del reproductor.
 7. Compartir diagnóstico muestra el contenido antes de abrir el selector de Android. No incluye cuentas, direcciones, títulos, identificadores ni historial. Hace falta un destino de texto compatible.
 8. Usa Copia de seguridad para exportar y restaurar los ajustes. En Acerca de se comprueban las actualizaciones. No desinstales durante una actualización.
+
+9. En una pista estéreo, selecciona Diálogos claros y ajusta Reducción de los laterales estéreo con izquierda y derecha. Empieza por 35 %. Si baja la voz principal, vuelve a cero. El control actúa sobre la posición estéreo de todos los sonidos.
+
+## Comprobación rápida en TCL
+
+1. Si no conoces la arquitectura, descarga el universal. Elige el APK de 32 bits únicamente para Android ARM de 32 bits y ARM64 para un sistema de 64 bits. El modelo del procesador por sí solo no indica qué sistema instaló el fabricante.
+2. Prueba primero sin cuenta. Busca un vídeo autorizado que ya conozcas con diálogo y música. Mantén la misma pista de audio y el volumen del televisor durante la comparación.
+3. En Audio compara Original, Diálogos claros y Modo nocturno en el mismo fragmento. Si hay saltos, indica la resolución, el códec y el perfil activo. En salida directa el receptor puede recibir el audio sin el procesamiento de Mundi.
+4. Guarda el ajuste con un nombre, asígnalo a un vídeo, abre otro y vuelve al primero. Cierra la aplicación y comprueba la selección tras volver a abrirla.
+5. Comprueba subtítulos, cambios de calidad y sincronización. En caso de fallo copia el diagnóstico de Audio. No compartas códigos de acceso, enlaces privados ni copias de seguridad.

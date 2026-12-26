@@ -18,9 +18,30 @@ La rama de desarrollo no constituye una versión estable. La [primera ejecución
 
 Registrar fecha, commit, versionCode, ABI, versión Android y resultado de cada prueba. No copiar tokens, códigos de autorización ni datos de cuenta a los informes.
 
-- Emulador Android 8 · no ejecutado. Usar imagen compatible con las bibliotecas ARM. Comprobar arranque desde Leanback, recorrido completo con cruceta, OK, Atrás, búsqueda y rotación de idiomas, incluido RTL.
+- Emulador Android 8 · consultar los resultados de 0.1.4 al final. Usar imagen compatible con las bibliotecas ARM. Comprobar arranque desde Leanback, recorrido completo con cruceta, OK, Atrás, búsqueda y rotación de idiomas, incluido RTL.
 - Televisor físico · no ejecutado. En TCL Android 8 y un segundo dispositivo que cubra la ABI restante, instalar el APK firmado específico y después el universal con versión superior. Verificar coexistencia con SmartTube e IPTV, datos, favoritos y perfiles después de cerrar y reiniciar.
 - Con una cuenta de prueba autorizada comprobar vinculación y cierre de sesión, suscripciones, listas, historial, favoritos, Ver más tarde, voz, texto y directos. Revisar publicidad y segmentos conocidos de SponsorBlock con la opción activa e inactiva.
 - Reproducir vídeos con subtítulos y varias pistas, alternar velocidad, pausa, saltos, anterior, siguiente, reproducción automática, reanudación, códecs, calidad automática y resoluciones de 720p a 4K según soporte. Interrumpir y recuperar la conexión.
 - Escuchar voz y fondo con cada perfil, comprobar cambios mientras sigue el vídeo, salida directa, mono, balance, retardo, persistencia, sustitución y borrado. Comparar sincronía labial al inicio y tras 30 minutos. Medir memoria con adb shell dumpsys meminfo com.mundi.tubetv y registrar cuadros perdidos y CPU. Repetir apertura y cierre del panel.
 - Exportar, modificar y restaurar ajustes. Verificar contenido del diagnóstico. Comprobar certificados de los tres APK frente al APK IPTV, SHA256SUMS, actualizador y conservación de datos antes de aprobar la publicación.
+
+## Evidencia 0.1.4
+
+- [Compilación ARM](https://github.com/Mundial-45/Mundi-Tube-TV/actions/runs/51923587559) de a3fe30e. Tres salidas de release. Verificados el paquete, la versión, el mínimo de API y el certificado con las herramientas del SDK 35.0.0. Misma huella que el APK Lite firmado de IPTV 0.1.33.
+- Pruebas Java locales con las dos velocidades de muestreo y con reducción de señal lateral al 0, 50 y 100 %. A igual señal en ambos canales se conservó el centro. Con señales opuestas se obtuvo la atenuación esperada.
+- BenchAudio procesó 180 000 bloques de 10 ms a 48 kHz en 6649 ms en el servidor JVM. No hubo variación del número de muestras. No mide la latencia audiovisual ni el consumo del TCL.
+
+| Petición | Situación en la versión preliminar |
+|---|---|
+| Búsqueda por texto y voz, historial, suscripciones, listas y cuenta | Heredado. Inicio de sesión y servicios externos sin probar |
+| Directos, calidad, códecs, subtítulos, velocidad, pistas y reanudación | Heredado. Pendiente reproducción real y medición de sincronía |
+| Publicidad y SponsorBlock | Heredado. No se garantiza el comportamiento del servicio |
+| Panel lateral, balance, ganancia, compresión, limitación, mono, graves, medios y agudos | Implementado, validación de señal en Java. Interacción durante reproducción pendiente |
+| Perfiles por canal, vídeo, tipo y global | Implementado. Persistencia y exportación en dispositivo pendientes |
+| Música y efectos independientes, separación avanzada y compensación automática | Pendiente. Las bandas y la señal lateral no son fuentes aisladas |
+| Firma permanente, tres APK, sumas y distribución preliminar | Completada y probada para 0.1.4. Descargas comparadas byte a byte |
+| Actualizaciones estables y restauración en TCL | Pendiente. No hay publicación estable |
+
+### Android 8 en emulador x86
+
+[Compilación x86](https://github.com/Mundial-45/Mundi-Tube-TV/actions/runs/51923789491) y [resultado con ADB](https://github.com/Mundial-45/Mundi-Tube-TV/actions/runs/51924924158). Se instaló la variante de ensayo 0.1.2 y después 0.1.4 mediante instalación de reemplazo. Se conservaron identificador de instalación, fecha inicial y una preferencia de AppOps. No se comprobó la persistencia de un perfil concreto. Android mostró inicialmente la ayuda del modo inmersivo. El ensayo final la gestionó y verificó la presencia de BrowseActivity y al menos dos posiciones de foco distintas tras enviar flechas. Se enviaron OK y Atrás. El proceso seguía activo tras OK. PSS final de 106237 KiB con el emulador en orientación horizontal. No extrapolar a ARM, reproducción prolongada o navegación de todos los menús. El ensayo no utilizó cuentas privadas.

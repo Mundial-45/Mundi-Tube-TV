@@ -9,3 +9,13 @@ La configuración cambia por bloque mediante una copia publicada con volatile. N
 ## Evaluación para una versión avanzada
 
 [Demucs](https://github.com/facebookresearch/demucs) separa música por fuentes y requiere evaluar memoria, ventanas y solapamiento. La pista vocal de canciones no equivale al diálogo cinematográfico. [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) está orientado a supresión de ruido en voz. No proporciona tres pistas de diálogo, música y efectos. Ninguno se ha ejecutado en el TCL. Para cine se necesita un modelo entrenado con esas tres clases, pesos redistribuibles, inferencia local sostenida por debajo de la duración de cada bloque y medición de latencia con compensación del reloj de vídeo. Una pista central 5.1 tampoco garantiza voces aisladas. Sin esas pruebas solo se ofrece el modo ligero. No hay controles independientes de música o efectos.
+
+## Reducción de los laterales estéreo
+
+El control de 0 a 100 % atenúa la diferencia L−R y deja intacto el centro L+R. En estéreo con diálogos centrados prueba 35 % y Diálogos claros. Al 100 % se oye la media de ambos canales. Puede reducir también las voces descentradas. Una mezcla mono o una banda sonora en el centro no se atenúan con este control. El modo Mono ya hace la suma y por eso oculta el ajuste.
+
+Los perfiles de diez valores se leen con reducción cero. El perfil aplicado automáticamente a un vídeo deja de sobrescribir el último seleccionado manualmente. El procesamiento se aplica exclusivamente en rutas PCM16 compatibles.
+
+### Modos y limitaciones
+
+Esta versión utiliza una única cadena ligera. Detecta la recepción reciente de PCM y muestra el estado de memoria reducida en el diagnóstico. No elige automáticamente un modelo de IA. La capacidad de ejecutar un modelo depende también del coste por bloque, la ventana temporal y la disponibilidad real del acelerador. La cantidad de RAM por sí sola no acredita esa capacidad.

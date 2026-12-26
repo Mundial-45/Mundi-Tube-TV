@@ -13,7 +13,7 @@ Android Studio debe abrir la carpeta android generada. Selecciona Gradle JDK 17,
 
 ## Identidad de firma
 
-Mundi IPTV Player usa un almacén PKCS#12 que reconstruye en el directorio temporal del runner. Se reutilizan KEYSTORE_BASE64 y STORE_PASS en los secretos Actions del destino. Si cambian los valores por defecto configura KEY_ALIAS (mundi) y KEY_PASS (por defecto STORE_PASS). Solo el propietario debe trasladarlos desde el almacén original. GitHub impide recuperar el contenido de secretos guardados. No subas el almacén, valores, capturas ni archivos de propiedades. Conserva la copia privada original.
+El flujo de firma de Tube TV admite el mismo PKCS#12 de IPTV. Para usarlo desde Actions se necesitan KEYSTORE_BASE64 y STORE_PASS en los secretos del destino. Si cambian los valores por defecto configura KEY_ALIAS (mundi) y KEY_PASS (por defecto STORE_PASS). Solo el propietario debe trasladarlos desde el almacén original. GitHub impide recuperar el contenido de secretos guardados. No subas el almacén, valores, capturas ni archivos de propiedades. Conserva la copia privada original.
 
 La huella en ci/signing.sha256 procede de [la referencia de IPTV](https://github.com/Mundial-45/Mundi-IPTV-Player/blob/main/ci/signing.sha256). Comprueba de forma independiente el APK de IPTV con apksigner verify --print-certs. La huella del certificado y la suma del archivo son distintas. No actualices la referencia para hacer pasar un fallo.
 
@@ -22,3 +22,21 @@ La huella en ci/signing.sha256 procede de [la referencia de IPTV](https://github
 El workflow Android TV prueba y compila al enviar a desarrollo o main. La ejecución manual de main con validación confirmada habilita la publicación. No marques esa opción sin completar PRUEBAS.md. El número de ejecución da el versionCode. Para futuras migraciones mantén el workflow y garantiza un código estrictamente creciente. El trabajo de firma se ejecuta separado de Gradle. Se detiene si faltan secretos o falla alguna comprobación. Publica v0.1.N con tres APK, SHA256SUMS y update.json. Android exige el mismo certificado y paquete para actualizar sin desinstalar. Guarda una copia privada antes de ensayar la actualización.
 
 En main, ejecuta manualmente Android TV sin marcar la validación para obtener el artefacto interno verified firmado sin publicar. Caduca en siete días. Usa ci/sign.sh solo en un entorno seguro con las mismas variables del workflow, RUNNER_TEMP privado, APK en input y MUNDI_CODE idéntico al de compilación. No actives trazas del shell. El resultado queda en dist.
+
+## Candidatos de desarrollo
+
+La rama desarrollo compila sin secretos. El trabajo candidate conserva los binarios sin firmar en ci/candidate-N para su traslado al entorno de firma. La versión 0.1.4 se firmó en el entorno privado de Mundi, sin enviar la clave al repositorio. La disponibilidad de secretos en GitHub Actions para la publicación estable no está confirmada. La publicación preliminar no se ofrece como actualización estable. No cambies el almacén, el alias, la huella ni el identificador de aplicación.
+
+Para reproducir el ensayo de duración del DSP con JDK 17 en Linux ejecuta
+
+```sh
+out=$(mktemp -d)
+javac -d "$out" $(find src -name DialogueDsp.java) ci/BenchAudio.java
+java -cp "$out" BenchAudio
+```
+
+El ensayo alterna dos configuraciones cada cinco segundos simulados y comprueba la longitud de cada bloque. No reproduce vídeo ni utiliza el reloj de un televisor.
+
+Para instalar el APK universal desde Windows activa la depuración del dispositivo, autoriza el ordenador, abre la terminal de Android Studio en la carpeta de descarga y ejecuta `adb devices` y `adb install -r Mundi-Tube-TV.apk`. Elige solo el archivo que corresponda a tu dispositivo. Para compilar desde Windows prepara el árbol con Bash y JDK 17 y abre la carpeta android con Android Studio. La compilación de referencia se realizó en Linux.
+
+La prueba de actualización usa una rama auxiliar ci/android8 con dos compilaciones x86 aisladas para el emulador. No distribuyas esos archivos como versiones ARM.
