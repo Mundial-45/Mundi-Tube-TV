@@ -254,14 +254,15 @@ public final class AudioPanel {
             if(crash!=null && !crash.isEmpty()) report+="\nLast crash\n"+crash;
         } catch (Throwable ignored) {
         }
-        new AlertDialog.Builder(context).setMessage(report)
+        final String diagnosticsReport=report;
+        new AlertDialog.Builder(context).setMessage(diagnosticsReport)
             .setPositiveButton(labels[30],(dialog,which)->{
                 android.content.Intent send=new android.content.Intent(android.content.Intent.ACTION_SEND)
-                        .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT,report);
+                        .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT,diagnosticsReport);
                 try {
                     context.startActivity(android.content.Intent.createChooser(send,labels[30]));
                 } catch (android.content.ActivityNotFoundException ignored) {
-                    Toast.makeText(context,report,Toast.LENGTH_LONG).show();
+                    Toast.makeText(context,diagnosticsReport,Toast.LENGTH_LONG).show();
                 }
             }).setNegativeButton(android.R.string.cancel,null).show();
     }
