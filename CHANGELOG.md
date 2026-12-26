@@ -18,6 +18,11 @@ Reducción de la señal lateral en estéreo, compatibilidad con los perfiles gua
 
 Ecualizador de diez bandas, ajuste del perfil Diálogos claros, diagnóstico de RAM y CPU, reducción automática de la memoria destinada a imágenes y aviso de actualización configurable al iniciar.
 
+## 0.1.9 · Preliminar
+
+- Pulsar una cuenta de la barra lateral ya no cierra la aplicación. La cuenta activa no hace nada; otra cuenta cambia el perfil y actualiza Inicio.
+- Las cuentas quedan ancladas al borde inferior de la barra lateral, una por fila, con el nombre y el icono personalizados. El mando baja desde Paramètres y la lista se desplaza si hay muchas secciones.
+
 ## 0.1.8 · Preliminar
 
 - Nombre visible de la aplicación: MundiTube.

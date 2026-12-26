@@ -13,6 +13,9 @@ import java.util.Map;
  */
 public final class AccountProfiles {
     public static final int SECTION_BASE = 200_000;
+    public static final int SPACER_SECTION_ID = 199_000;
+    public static final int CLICK_IGNORE = 0;
+    public static final int CLICK_SWITCH = 1;
     public static final String ICON_DEFAULT = "default";
     public static final String[] ICON_KEYS = {
             "default", "family", "kids", "star", "music", "cinema",
@@ -69,8 +72,49 @@ public final class AccountProfiles {
         return sectionId >= SECTION_BASE && sectionId < SECTION_BASE + 1_000;
     }
 
+    public static boolean isSpacerSection(int sectionId) {
+        return sectionId == SPACER_SECTION_ID;
+    }
+
+    public static boolean isAccountChromeSection(int sectionId) {
+        return isAccountSection(sectionId) || isSpacerSection(sectionId);
+    }
+
     public static int sectionId(int index) {
         return SECTION_BASE + index;
+    }
+
+    /**
+     * Decide what a sidebar account click should do.
+     * Missing rows stay ignored so a stale header cannot crash the browse view.
+     */
+    public static int sidebarClick(SidebarRow row) {
+        if (row == null || row.account == null) {
+            return CLICK_IGNORE;
+        }
+        if (row.selected || row.account.selected) {
+            return CLICK_IGNORE;
+        }
+        return CLICK_SWITCH;
+    }
+
+    public static int sidebarClick(boolean hasAccount, boolean alreadySelected) {
+        if (!hasAccount || alreadySelected) {
+            return CLICK_IGNORE;
+        }
+        return CLICK_SWITCH;
+    }
+
+    /**
+     * Extra height that pins account rows to the bottom of the sidebar.
+     * Returns 0 when the list already fills or overflows the viewport.
+     */
+    public static int bottomPinSpacerPx(int availablePx, int contentWithoutSpacerPx, int bottomPadPx) {
+        if (availablePx <= 0) {
+            return 0;
+        }
+        int spacer = availablePx - Math.max(0, contentWithoutSpacerPx) - Math.max(0, bottomPadPx);
+        return Math.max(0, spacer);
     }
 
     public static String serialize(Map<String, Profile> profiles) {

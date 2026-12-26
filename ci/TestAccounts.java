@@ -14,7 +14,9 @@ class TestAccounts {
         keysAndFallback();
         persistenceRoundTrip();
         sidebarMapping();
-        System.out.println("PASS: custom account names, icons, persistence and sidebar mapping");
+        sidebarClicks();
+        bottomPin();
+        System.out.println("PASS: custom account names, icons, persistence, sidebar mapping, clicks and bottom pin");
     }
 
     static void keysAndFallback() {
@@ -77,5 +79,36 @@ class TestAccounts {
         assert AccountProfiles.ICON_DEFAULT.equals(rows.get(1).iconKey);
         assert !rows.get(1).selected;
         System.out.println("PASS: sidebar lists one row per account with custom labels");
+    }
+
+    static void sidebarClicks() {
+        assert AccountProfiles.sidebarClick(null) == AccountProfiles.CLICK_IGNORE;
+        assert AccountProfiles.sidebarClick(false, false) == AccountProfiles.CLICK_IGNORE;
+        assert AccountProfiles.sidebarClick(true, true) == AccountProfiles.CLICK_IGNORE;
+        assert AccountProfiles.sidebarClick(true, false) == AccountProfiles.CLICK_SWITCH;
+
+        AccountRef active = new AccountRef(1, "Ana", "ana@example.com", true);
+        AccountRef other = new AccountRef(2, "Luis", "luis@example.com", false);
+        SidebarRow activeRow = new SidebarRow(AccountProfiles.sectionId(0), "id:1", "● Ana", "default", true, active);
+        SidebarRow otherRow = new SidebarRow(AccountProfiles.sectionId(1), "id:2", "Luis", "tv", false, other);
+        SidebarRow missing = new SidebarRow(AccountProfiles.sectionId(2), "id:3", "Sin cuenta", "default", false, null);
+
+        assert AccountProfiles.sidebarClick(activeRow) == AccountProfiles.CLICK_IGNORE;
+        assert AccountProfiles.sidebarClick(otherRow) == AccountProfiles.CLICK_SWITCH;
+        assert AccountProfiles.sidebarClick(missing) == AccountProfiles.CLICK_IGNORE;
+        assert AccountProfiles.isAccountSection(activeRow.sectionId);
+        assert AccountProfiles.isSpacerSection(AccountProfiles.SPACER_SECTION_ID);
+        assert AccountProfiles.isAccountChromeSection(AccountProfiles.SPACER_SECTION_ID);
+        assert !AccountProfiles.isAccountSection(AccountProfiles.SPACER_SECTION_ID);
+        System.out.println("PASS: clicking the active sidebar account is ignored and another account switches");
+    }
+
+    static void bottomPin() {
+        assert AccountProfiles.bottomPinSpacerPx(800, 400, 16) == 384;
+        assert AccountProfiles.bottomPinSpacerPx(800, 800, 16) == 0;
+        assert AccountProfiles.bottomPinSpacerPx(800, 900, 16) == 0;
+        assert AccountProfiles.bottomPinSpacerPx(0, 100, 16) == 0;
+        assert AccountProfiles.bottomPinSpacerPx(500, 0, 24) == 476;
+        System.out.println("PASS: account rows receive a bottom spacer only when the sidebar has free space");
     }
 }
