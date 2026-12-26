@@ -26,7 +26,14 @@ public final class AudioPanel {
     private final SharedPreferences prefs;
     private final LinearLayout list;
     private final String[] labels;
-    private final String[] keys = scopes;
+    private String[] keys = scopes;
+
+    public static void openSettings(Context context) {
+        AudioPanel panel = new AudioPanel(context);
+        panel.keys = new String[]{null,null,null,"app"};
+        panel.values = resolve(panel.prefs,panel.selected);
+        panel.show();
+    }
     private String selected;
     private int[] values;
     private Button profile;
@@ -201,7 +208,30 @@ public final class AudioPanel {
             });
         }
         button(labels[29],()->{values=new int[10];save("0");render();});
+        button(labels[30],this::diagnostics);
         profile.requestFocus();
+    }
+
+    private void diagnostics() {
+        android.app.ActivityManager am=(android.app.ActivityManager)
+                context.getSystemService(Context.ACTIVITY_SERVICE);
+        Runtime runtime=Runtime.getRuntime();
+        String report="Mundi Tube TV\nAPI "+android.os.Build.VERSION.SDK_INT+
+                "\nABI "+android.os.Build.SUPPORTED_ABIS[0]+
+                "\nLow RAM "+am.isLowRamDevice()+
+                "\nHeap MiB "+((runtime.totalMemory()-runtime.freeMemory())/1048576)+
+                "\nDSP "+(values[0]==1)+
+                "\nPCM16 "+(android.os.SystemClock.elapsedRealtime()-MundiProcessor.lastPcm<2000);
+        new AlertDialog.Builder(context).setMessage(report)
+            .setPositiveButton(labels[30],(dialog,which)->{
+                android.content.Intent send=new android.content.Intent(android.content.Intent.ACTION_SEND)
+                        .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT,report);
+                try {
+                    context.startActivity(android.content.Intent.createChooser(send,labels[30]));
+                } catch (android.content.ActivityNotFoundException ignored) {
+                    Toast.makeText(context,report,Toast.LENGTH_LONG).show();
+                }
+            }).setNegativeButton(android.R.string.cancel,null).show();
     }
 
     void show() {
