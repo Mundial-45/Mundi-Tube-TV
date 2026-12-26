@@ -249,6 +249,11 @@ public final class AudioPanel {
                 "\nHeap MiB "+((runtime.totalMemory()-runtime.freeMemory())/1048576)+
                 "\nDSP "+(values[0]==1)+
                 "\nPCM16 "+(android.os.SystemClock.elapsedRealtime()-MundiProcessor.lastPcm<2000);
+        try {
+            String crash=com.liskovsoft.smartyoutubetv2.common.misc.CrashLog.readSummary(context.getCacheDir());
+            if(crash!=null && !crash.isEmpty()) report+="\nLast crash\n"+crash;
+        } catch (Throwable ignored) {
+        }
         new AlertDialog.Builder(context).setMessage(report)
             .setPositiveButton(labels[30],(dialog,which)->{
                 android.content.Intent send=new android.content.Intent(android.content.Intent.ACTION_SEND)
