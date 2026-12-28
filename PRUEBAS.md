@@ -9,7 +9,7 @@ La rama de desarrollo no constituye una versión estable. La [primera ejecución
 | Interfaz TV | Parcialmente implementada | Base Leanback, foco, escalado y organización heredados. Falta validar secciones exactas, accesibilidad y RTL |
 | Vídeo y cuenta | Implementada pendiente de prueba física | Funciones heredadas sin verificación contra servicios en vivo |
 | Audio | Implementada pendiente de prueba física | Panel, compresión, bandas, ganancia, volumen automático, perfiles y retardo heredado |
-| Separación | Pendiente | Sin inferencia, selección automática de modelo ni compensación de latencia |
+| Separación | Pendiente | Estimación neuronal de voz disponible. Pendiente separar efectos y música entre sí y medir sincronía en televisor |
 | Ajustes y copias | Parcialmente implementada | Panel, diagnóstico y selección de perfiles para copia. Falta verificar ida y vuelta |
 | Estabilidad | Pendiente | Memoria, carga, recuperación y sincronización con contenido real |
 | Distribución | Parcialmente implementada | Compilación automatizada. Pendientes firma, instalación y actualización |
@@ -59,3 +59,14 @@ Con un WAV sintético de 48 kHz se observó recepción de PCM en MundiProcessor,
 - La política de pocos recursos usa RAM total de hasta 2048 MiB, límite de memoria por aplicación de hasta 96 MiB o indicación de RAM baja de Android. Se activa si se cumple cualquiera de las condiciones. El número de procesadores no activa el modo ligero por sí solo. No evalúa la capacidad para inferencia de IA.
 - Aviso al inicio al entrar en la pantalla principal con foco, tras 7 segundos en modo ligero o 3,5 segundos en los demás casos. Intervalo de un día por comprobación satisfactoria, una hora ante error de red. La comprobación manual sigue disponible. El aviso no inicia automáticamente la descarga.
 - [Actualización en API 26](https://github.com/Mundial-45/Mundi-Tube-TV/actions/runs/51940944869). En emulador x86 de 1512 MiB y dos núcleos se instaló la 0.1.5, se guardó un perfil y se reemplazó con la 0.1.6 mediante ADB. Coincidieron la identidad de instalación y los valores antiguos con bandas nuevas planas. Pasaron el modo ligero, el cambio de perfil durante un WAV generado y la lectura de diez bandas activas. PSS tras abrir la aplicación de 116766 KiB. La prueba no verifica la instalación desde el aviso, el ahorro relativo de RAM ni la claridad percibida de la voz. La validación en TCL físico sigue pendiente.
+
+## Validación de voz sintética
+En Linux x86_64, ci/TestSpeech.java comprueba el conteo de muestras con paquetes irregulares, el drenaje, el reinicio, la atenuación de un tono y la transparencia a 0 % y a 32 kHz. Para reproducir las medidas instala NumPy, SciPy y eSpeak y ejecuta desde la raíz
+
+```sh
+gcc -O3 -fPIC -shared -Inative/rnnoise native/rnnoise/*.c -o /tmp/focus.so -lm
+espeak -v es -w /tmp/voice.wav 'Cuando el volumen de la música sube demasiado, es difícil escuchar la conversación. Esta es una prueba para nuestra televisión.'
+python3 ci/measure-speech.py /tmp/focus.so /tmp/voice.wav
+```
+
+Con mezcla al 85 %, la proyección sobre la voz cambió entre −0,74 y −0,82 dB. La proyección del fondo bajó 5,66 dB para tonos sostenidos, 4,99 dB para tonos modulados y 13,75 dB para ruido sintético. Se midió en mono, sin ecualización adicional. Falta validar calidad subjetiva, latencia y coste en TCL Android 8 con vídeos reales.

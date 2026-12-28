@@ -12,3 +12,6 @@ El código base de SmartTube utiliza la licencia MIT reproducida en LICENSE. El 
 | Conscrypt, Cronet y J2V8 | Bibliotecas nativas heredadas | [Conscrypt](https://github.com/google/conscrypt), [Cronet](https://chromium.googlesource.com/chromium/src/+/main/components/cronet/), [J2V8](https://github.com/eclipsesource/J2V8) |
 
 El listado resume las bibliotecas principales. Para revisar el árbol completo ejecuta en android el comando `./gradlew :smarttubetv:dependencies --configuration ststableReleaseRuntimeClasspath`. Antes de una edición estable deben cotejarse los avisos transitivos y los de las bibliotecas nativas con los archivos distribuidos.
+
+## Audio local
+[RNNoise v0.1](https://github.com/xiph/rnnoise/tree/cdf196b1e9de2f8ff1003328ebf9a4316477429d) incluye el modelo compilado en rnn_data.c. Se conservan las cabeceras y la [licencia BSD](native/rnnoise/COPYING), incluida también en assets/licenses/RNNoise.txt. Los cambios de Mundi en denoise.c añaden seguimiento de potencia y atenuación por frecuencia.

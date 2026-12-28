@@ -1,5 +1,7 @@
 # Cambios
 
+- Priorizar diálogos con reducción local del fondo, ajustes avanzados plegados y retorno al modo ligero si la inferencia es demasiado lenta.
+
 ## 0.1 · Desarrollo
 
 Integración de SmartTube 32.99s, identidad Mundi, procesamiento PCM y perfiles locales.

@@ -1,14 +1,19 @@
 # Motor de audio
 
-La cadena predeterminada de DefaultAudioSink inserta MundiProcessor después de Sonic. Recibe PCM16 mono o estéreo. La salida directa codificada, multicanal y rutas de coma flotante pueden evitar la cadena. El panel indica si no hubo muestras recientes. No hay un modelo de separación activo.
+La cadena predeterminada de DefaultAudioSink inserta MundiProcessor después de Sonic. Recibe PCM16 mono o estéreo. La salida directa codificada, multicanal y rutas de coma flotante pueden evitar la cadena. El panel indica si no hubo muestras recientes. El modo opcional Priorizar diálogos añade una estimación neuronal de voz antes del ecualizador.
 
 DialogueDsp usa filtros de primer orden a 220, 950 y 4000 Hz y recompone cuatro bandas. El control de voces recorta hasta 5 dB en graves y añade hasta 7 dB de presencia. Modifica también instrumentos en esas frecuencias. El control de medios actúa en dos bandas. El compresor enlaza ambos canales, regula umbral y proporción y suaviza la ganancia. La normalización sigue la amplitud media y limita su corrección entre 0,4 y 3. No mide LUFS. El limitador actúa por muestra a 32000 y no garantiza picos entre muestras. Mono promedia L y R. Balance atenúa el canal opuesto.
 
-La configuración cambia por bloque mediante una copia publicada con volatile. No se asignan objetos por muestra. Se conserva el número de tramas y no se acumulan ventanas de audio. Esto no sustituye la medición de latencia extremo a extremo. Original copia bytes sin limitador.
+La configuración cambia por bloque mediante una copia publicada con volatile. No se asignan objetos por muestra. Se conserva el número de tramas en el ecualizador. Esto no sustituye la medición de latencia extremo a extremo. Original copia bytes sin limitador.
+
+## Priorizar diálogos
+El botón activa Reducir fondo al 85 %. En PCM16 mono o estéreo a 48 o 44,1 kHz, SpeechFocus procesa bloques de 480 muestras, sin conexión. RNNoise v0.1 estima la voz sobre la media de los canales. Un filtro adicional atenúa componentes persistentes en el espectro y suaviza la actividad de voz. El resultado se mezcla con la señal original, conservando la misma proporción de fondo y efectos residuales. Al 100 % la estimación es mono. Las voces fuera del centro, la música cantada y los sonidos cambiantes pueden confundirse. La red se entrenó a 48 kHz. A 44,1 kHz se usa la misma ventana con menor resolución en frecuencia.
+
+La retención máxima es de 959 tramas, unos 20 ms a 48 kHz o 22 ms a 44,1 kHz. Al finalizar se entrega la cola sin procesar. Al buscar se reinicia el estado. Si seis bloques seguidos superan 6,5 ms de inferencia, o se acumulan retrasos equivalentes, vuelve al procesado ligero hasta reiniciar el flujo. El panel indica la ruta activa. Los perfiles de 10, 11 y 21 valores conservan sus ajustes con reducción cero. El parámetro 22 es la reducción.
 
 ## Evaluación para una versión avanzada
 
-[Demucs](https://github.com/facebookresearch/demucs) separa música por fuentes y requiere evaluar memoria, ventanas y solapamiento. La pista vocal de canciones no equivale al diálogo cinematográfico. [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) está orientado a supresión de ruido en voz. No proporciona tres pistas de diálogo, música y efectos. Ninguno se ha ejecutado en el TCL. Para cine se necesita un modelo entrenado con esas tres clases, pesos redistribuibles, inferencia local sostenida por debajo de la duración de cada bloque y medición de latencia con compensación del reloj de vídeo. Una pista central 5.1 tampoco garantiza voces aisladas. Sin esas pruebas solo se ofrece el modo ligero. No hay controles independientes de música o efectos.
+[Demucs](https://github.com/facebookresearch/demucs) separa música por fuentes y requiere evaluar memoria, ventanas y solapamiento. La pista vocal de canciones no equivale al diálogo cinematográfico. [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) está orientado a supresión de ruido en voz. No proporciona tres pistas de diálogo, música y efectos. Ninguno se ha ejecutado en el TCL. Para cine se necesita un modelo entrenado con esas tres clases, pesos redistribuibles, inferencia local sostenida por debajo de la duración de cada bloque y medición de latencia con compensación del reloj de vídeo. Una pista central 5.1 tampoco garantiza voces aisladas. La estimación de voz no genera tres pistas distintas. No hay controles independientes de música o efectos.
 
 ## Reducción de los laterales estéreo
 
@@ -18,7 +23,7 @@ Los perfiles de diez valores se leen con reducción cero. El perfil aplicado aut
 
 ### Modos y limitaciones
 
-Esta versión utiliza una única cadena ligera. Detecta la recepción reciente de PCM y muestra el estado de memoria reducida en el diagnóstico. No elige automáticamente un modelo de IA. La capacidad de ejecutar un modelo depende también del coste por bloque, la ventana temporal y la disponibilidad real del acelerador. La cantidad de RAM por sí sola no acredita esa capacidad.
+La ruta sin reducción de fondo utiliza la cadena ligera. Detecta la recepción reciente de PCM y muestra el estado de memoria reducida en el diagnóstico. No elige automáticamente un modelo de IA. La capacidad de ejecutar un modelo depende también del coste por bloque, la ventana temporal y la disponibilidad real del acelerador. La cantidad de RAM por sí sola no acredita esa capacidad.
 
 ## Ecualizador 0.1.6
 
