@@ -42,7 +42,7 @@ public final class SpeechFocus {
         }
         if(state==null){state=ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder());start(state);}
         channels=ch;
-        float target=Math.min(100,reduction)*.01f;
+        float target=reduction<=85 ? reduction*.01f : .85f+.002f*(Math.min(100,reduction)-85);
         while(in.remaining()>=2*ch){
             short l=history[used*ch]=in.getShort();
             short r=ch==1?l:(history[used*ch+1]=in.getShort());
@@ -53,12 +53,21 @@ public final class SpeechFocus {
             long cost=System.nanoTime()-time;
             slow=cost>6500000L?slow+1:Math.max(0,slow-1);
             if(primed){
+                double dry=1, wet=1;
                 for(int i=0;i<N;i++){
-                    mix+=.004f*(target-mix);
-                    float voice=mono[i]*1.4f;
+                    float center=ch==1?previous[i]:(previous[2*i]+previous[2*i+1])*.5f;
+                    dry+=center*center; wet+=mono[i]*mono[i];
+                }
+                // Ease back when the estimate would erase a quiet syllable.
+                float safe=slow>=6?0:target*Math.min(1f,.68f+2f*(float)Math.sqrt(wet/dry));
+                for(int i=0;i<N;i++){
+                    mix+=.004f*(safe-mix);
+                    float voice=mono[i]*1.48f;
                     for(int c=0;c<ch;c++){
                         float sample=(1-mix)*previous[i*ch+c]+mix*voice;
-                        out.putShort((short)Math.max(-32768,Math.min(32767,sample)));
+                        float excess=Math.abs(sample)-28000f;
+                        if(excess>0)sample=Math.copySign(28000f+4760f*excess/(4760f+excess),sample);
+                        out.putShort((short)sample);
                     }
                 }
             }

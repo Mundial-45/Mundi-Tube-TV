@@ -95,7 +95,9 @@ struct DenoiseState {
   float mem_hp_x[2];
   RNNState rnn;
   /* Mundi: low percentile power of each bin, and smoothed suppression. */
-  float floor_power[FREQ_SIZE], suppression[FREQ_SIZE], speech;
+  kiss_fft_cpx previous_bin[FREQ_SIZE], correlation[FREQ_SIZE];
+  float mean_power[FREQ_SIZE];
+  float floor_power[FREQ_SIZE], suppression[FREQ_SIZE];
 };
 
 #if SMOOTH_BANDS
@@ -488,30 +490,38 @@ float rnnoise_process_frame(DenoiseState *st, float *out, const float *in) {
 
   if (!silence) {
     compute_rnn(&st->rnn, g, &vad_prob, features);
-    pitch_filter(X, P, Ex, Ep, Exp, g);
     interp_band_gain(gf, g);
-#if 1
-    for (i=0;i<FREQ_SIZE;i++) {
-      X[i].r *= gf[i];
-      X[i].i *= gf[i];
-    }
-#endif
   }
-
-  /* Mundi: attenuate persistent accompaniment even in centred mono.
-     A slow rise and faster fall protect short consonants and new onsets. */
-  st->speech = fmaxf(vad_prob, .955f * st->speech);
+  /* Mundi: a single smooth mask. Never gate a whole frame by speech probability.
+     Measure persistence before filtering, so the mask cannot feed its own detector. */
   for (i=0;i<FREQ_SIZE;i++) {
-    float power = X[i].r*X[i].r + X[i].i*X[i].i;
-    float old = st->floor_power[i];
-    float floor = old + (power-old)*(power>old ? .044f : .16f);
-    st->floor_power[i] = floor;
-    float suppress = fminf(.86f, 2.1f*floor/(power+.001f));
-    float prev = st->suppression[i];
-    st->suppression[i] += (suppress-prev)*(suppress>prev ? .28f : .85f);
-    float keep = (1.f-st->suppression[i])*(.22f+.78f*fminf(1.f,st->speech*1.6f));
-    X[i].r *= keep;
-    X[i].i *= keep;
+    float re=X[i].r, im=X[i].i;
+    float power=re*re+im*im;
+    float old=st->floor_power[i];
+    st->floor_power[i]=old+(power-old)*(power>old?.045f:.13f);
+    float persist=fminf(1.f,2.5f*old/(power+.001f));
+    float noise=silence?0.f:1.f-gf[i];
+    /* Steady pitched accompaniment has a consistent phase advance across
+       several syllables. Track complex lag-one correlation over about 830 ms. */
+    kiss_fft_cpx last=st->previous_bin[i];
+    st->previous_bin[i]=X[i];
+    float weight=.012f;
+    float avg=.5f*(power+last.r*last.r+last.i*last.i);
+    st->mean_power[i]+=weight*(avg-st->mean_power[i]);
+    kiss_fft_cpx *corr=&st->correlation[i];
+    corr->r+=weight*(re*last.r+im*last.i-corr->r);
+    corr->i+=weight*(im*last.r-re*last.i-corr->i);
+    float norm=st->mean_power[i]+.001f;
+    float coherence=(corr->r*corr->r+corr->i*corr->i)/(norm*norm);
+    float steady=fminf(1.f,fmaxf(0.f,(coherence-.19f)*3.2f));
+    float onset=fminf(1.f,2.f*norm/(power+.001f));
+    float target=fmaxf(.81f*noise,(.91f-.09f*vad_prob)*persist);
+    target=fmaxf(target,.95f*steady*onset);
+    float prev=st->suppression[i];
+    float mask=prev+(target-prev)*(target>prev?.32f:.50f);
+    st->suppression[i]=mask;
+    X[i].r *= 1.f-mask;
+    X[i].i *= 1.f-mask;
   }
   frame_synthesis(st, out, X);
   return vad_prob;
