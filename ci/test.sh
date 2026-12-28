@@ -13,3 +13,7 @@ javac -d "$tmp" \
   src/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/misc/AccountProfiles.java \
   ci/TestAccounts.java
 java -ea -cp "$tmp" TestAccounts
+jdk=$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")
+gcc -shared -fPIC -O3 -Inative/rnnoise -I"$jdk/include" -I"$jdk/include/linux" native/bridge.c native/rnnoise/*.c -lm -o "$tmp/libmundispeech.so"
+javac -d "$tmp" $(find src -name SpeechFocus.java) ci/TestSpeech.java
+java -ea -Djava.library.path="$tmp" -cp "$tmp" TestSpeech

@@ -21,3 +21,7 @@ fi
 if ! grep -q 'android:roundIcon' "$manifest"; then
   sed -i 's/android:icon="@mipmap\/app_icon"/android:icon="@mipmap\/app_icon"\n        android:roundIcon="@mipmap\/app_icon"/' "$manifest"
 fi
+
+bash native/build.sh
+mkdir -p android/smarttubetv/src/main/assets/licenses
+cp native/rnnoise/COPYING android/smarttubetv/src/main/assets/licenses/RNNoise.txt

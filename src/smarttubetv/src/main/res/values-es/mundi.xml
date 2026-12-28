@@ -21,7 +21,7 @@
     <item>Deportes</item>
     <item>Modo nocturno</item>
     <item>Personalizado</item>
-    <item>Modo ligero · Sin separación de fuentes. Música y efectos siguen mezclados.</item>
+    <item>La música y los efectos se reducen juntos.</item>
     <item>Sin señal PCM16 mono o estéreo reciente</item>
     <item>Guardar o sustituir por nombre</item>
     <item>Eliminar perfil</item>
@@ -35,5 +35,11 @@
     <item>Ecualizador de 10 bandas</item>
     <item>Poner bandas a cero</item>
     <item>Caché de imágenes reducida</item>
+    <item>Reducir fondo</item>
+    <item>Priorizar diálogos</item>
+    <item>Ajustes avanzados</item>
+    <item>Voz estimada en el dispositivo</item>
+    <item>Modo ligero · Reducción de fondo no disponible</item>
+    <item>Reducción de fondo desactivada</item>
 </string-array>
 </resources>

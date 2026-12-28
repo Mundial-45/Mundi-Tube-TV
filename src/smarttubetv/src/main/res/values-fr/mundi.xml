@@ -21,7 +21,7 @@
     <item>Sports</item>
     <item>Nuit</item>
     <item>Personnalisé</item>
-    <item>Mode léger · Sans séparation des sources. Musique et effets restent mélangés.</item>
+    <item>Musique et effets sont atténués ensemble.</item>
     <item>Aucun signal PCM16 mono ou stéréo récent</item>
     <item>Enregistrer ou remplacer par nom</item>
     <item>Supprimer un profil</item>
@@ -35,5 +35,11 @@
     <item>Égaliseur 10 bandes</item>
     <item>Remettre à zéro</item>
     <item>Cache d’images réduit</item>
+    <item>Réduire le fond</item>
+    <item>Priorité aux dialogues</item>
+    <item>Réglages avancés</item>
+    <item>Voix estimée sur cet appareil</item>
+    <item>Mode léger · Réduction indisponible</item>
+    <item>Réduction du fond désactivée</item>
 </string-array>
 </resources>
