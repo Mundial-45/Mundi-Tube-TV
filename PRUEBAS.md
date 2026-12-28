@@ -64,9 +64,12 @@ Con un WAV sintético de 48 kHz se observó recepción de PCM en MundiProcessor,
 En Linux x86_64, ci/TestSpeech.java comprueba el conteo de muestras con paquetes irregulares, el drenaje, el reinicio, la atenuación de un tono y la transparencia a 0 % y a 32 kHz. Para reproducir las medidas instala NumPy, SciPy y eSpeak y ejecuta desde la raíz
 
 ```sh
-gcc -O3 -fPIC -shared -Inative/rnnoise native/rnnoise/*.c -o /tmp/focus.so -lm
 espeak -v es -w /tmp/voice.wav 'Cuando el volumen de la música sube demasiado, es difícil escuchar la conversación. Esta es una prueba para nuestra televisión.'
-python3 ci/measure-speech.py /tmp/focus.so /tmp/voice.wav
+bash ci/measure.sh /tmp/voice.wav
 ```
 
-Con mezcla al 85 %, la proyección sobre la voz cambió entre −0,74 y −0,82 dB. La proyección del fondo bajó 5,66 dB para tonos sostenidos, 4,99 dB para tonos modulados y 13,75 dB para ruido sintético. Se midió en mono, sin ecualización adicional. Falta validar calidad subjetiva, latencia y coste en TCL Android 8 con vídeos reales.
+En 0.1.11 con mezcla al 85 %, la proyección sobre la voz cambió entre −0,74 y −0,82 dB. La proyección del fondo bajó 5,66 dB para tonos sostenidos, 4,99 dB para tonos modulados y 13,75 dB para ruido sintético. Se midió en mono, sin ecualización adicional. Falta validar calidad subjetiva, latencia y coste en TCL Android 8 con vídeos reales.
+
+En 0.1.12 se midió el recorrido Java y JNI en Linux con voz sintética española. Al máximo, 3 de 355 ventanas activas de 20 ms perdieron más de 10 dB frente a 24 en la anterior. Al 85 % pasó de cero a una. Al 85 %, la atenuación del fondo fue de 5,84 dB en tonos sostenidos, 4,51 en tonos modulados y 7,60 en ruido. La voz perdió entre 0,81 y 0,94 dB. La prueba mide niveles, sin evaluar comprensión oral ni separación musical real.
+
+En TV, comparar el mismo diálogo con música a 0, 70, 85 y 100 %. Escuchar finales de frase, consonantes débiles y pausas. Comprobar directos largos, paginación y retardo con coma decimal. Pendientes las pruebas JUnit de SmartTube incorporadas en esta revisión.

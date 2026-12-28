@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.1.12 preliminar
+Reducción de fondo con transiciones suaves y protección de voz y picos. Cuatro correcciones de SmartTube para el retardo, las listas y los directos.
+
+
 - Priorizar diálogos con reducción local del fondo, ajustes avanzados plegados y retorno al modo ligero si la inferencia es demasiado lenta.
 
 ## 0.1 · Desarrollo

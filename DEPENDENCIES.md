@@ -15,3 +15,11 @@ El listado resume las bibliotecas principales. Para revisar el árbol completo e
 
 ## Audio local
 [RNNoise v0.1](https://github.com/xiph/rnnoise/tree/cdf196b1e9de2f8ff1003328ebf9a4316477429d) incluye el modelo compilado en rnn_data.c. Se conservan las cabeceras y la [licencia BSD](native/rnnoise/COPYING), incluida también en assets/licenses/RNNoise.txt. Los cambios de Mundi en denoise.c añaden seguimiento de potencia y atenuación por frecuencia.
+
+### Correcciones adaptadas de SmartTube tras 32.99s
+Se mantiene la base estable. Cambios del proyecto original bajo su licencia en https://github.com/yuliskov/SmartTube/commit/ seguidos del identificador indicado.
+
+- cb0f6a6ba27f59d32907cb3456288d02c470577b — coma decimal en el retardo.
+- 909a62ecc6bcda32e909cc6da87b4acee6746323 — paginación y deduplicación, conservando el filtro de Mundi.
+- b7e1d6a45c08ebf9a88225b2d6df511c138bf103 — memoria de respuestas SABR.
+- b9b28f5cb1682edea35ca3a38d4248887896b0cb — evitar peticiones repetidas de directos.
