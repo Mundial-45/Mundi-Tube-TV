@@ -73,3 +73,11 @@ En 0.1.11 con mezcla al 85 %, la proyección sobre la voz cambió entre −0,74 
 En 0.1.12 se midió el recorrido Java y JNI en Linux con voz sintética española. Al máximo, 3 de 355 ventanas activas de 20 ms perdieron más de 10 dB frente a 24 en la anterior. Al 85 % pasó de cero a una. Al 85 %, la atenuación del fondo fue de 5,84 dB en tonos sostenidos, 4,51 en tonos modulados y 7,60 en ruido. La voz perdió entre 0,81 y 0,94 dB. La prueba mide niveles, sin evaluar comprensión oral ni separación musical real.
 
 En TV, comparar el mismo diálogo con música a 0, 70, 85 y 100 %. Escuchar finales de frase, consonantes débiles y pausas. Comprobar directos largos, paginación y retardo con coma decimal. Pendientes las pruebas JUnit de SmartTube incorporadas en esta revisión.
+
+## 0.1.13 — continuidad con voz árabe
+
+Muestra sintética mono con eSpeak NG 1.52.0, voz ar a velocidad normal. Para comparar, ejecutar `bash ci/measure.sh /tmp/ar.wav` en cada versión con el mismo WAV de esta frase.
+
+> هل تسمع صوتي بوضوح؟ خرج خالد في الصباح الباكر، وشاهد عصفوراً صغيراً على الشجرة. عندما ترتفع الموسيقى يصعب علينا سماع الحوار. أريد أن أسمع كل كلمة حتى نهاية الجملة.
+
+De 710 ventanas activas de 20 ms de voz sola, las caídas superiores a 10 dB pasaron de 19 a 0 al máximo y de 2 a 0 al 85 %. En español se observaron 0 de 355 a ambos niveles. En la mezcla de voz árabe con tonos constantes al 85 %, la atenuación de los tonos pasó de 5,98 a 5,26 dB. La medida de energía no garantiza una voz natural. Pendiente escuchar diálogo real en TV.

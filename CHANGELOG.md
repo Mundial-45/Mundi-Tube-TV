@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.1.13 preliminar
+El filtro recupera antes la señal original cuando baja la energía estimada de la voz. La reducción vuelve gradualmente para proteger las sílabas débiles. Puede quedar más fondo.
+
 ## 0.1.12 preliminar
 Reducción de fondo con transiciones suaves y protección de voz y picos. Cuatro correcciones de SmartTube para el retardo, las listas y los directos.
 
