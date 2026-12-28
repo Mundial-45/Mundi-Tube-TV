@@ -59,9 +59,10 @@ public final class SpeechFocus {
                     dry+=center*center; wet+=mono[i]*mono[i];
                 }
                 // Ease back when the estimate would erase a quiet syllable.
-                float safe=slow>=6?0:target*Math.min(1f,.68f+2f*(float)Math.sqrt(wet/dry));
+                float ratio=(float)Math.sqrt(wet/dry);
+                float safe=slow>=6?0:target*Math.min(1f,.55f+1.35f*ratio);
                 for(int i=0;i<N;i++){
-                    mix+=.004f*(safe-mix);
+                    mix+=(safe<mix?.018f:.002f)*(safe-mix);
                     float voice=mono[i]*1.48f;
                     for(int c=0;c<ch;c++){
                         float sample=(1-mix)*previous[i*ch+c]+mix*voice;
