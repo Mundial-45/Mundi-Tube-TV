@@ -3,6 +3,8 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
+import android.util.TypedValue;
+import android.widget.TextView;
 import android.view.View.OnLayoutChangeListener;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -34,6 +36,8 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
     private OnHeaderLongPressedListener mOnHeaderLongPressedListener;
     private SpacerHeaderItemPresenter mSpacerPresenter;
     private boolean mPinPosted;
+    private int mHeaderHeight;
+    private int mHeaderSpacing = -1;
 
     public ExtendedHeadersSupportFragment() {
         Helpers.setField(this, "mAdapterListener", mCustomAdapterListener);
@@ -53,6 +57,8 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
         super.onViewCreated(view, savedInstanceState);
         VerticalGridView grid = getVerticalGridView();
         if (grid != null) {
+            grid.setScrollEnabled(false);
+            mHeaderSpacing = -1;
             grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> pinAccountsToBottom());
             grid.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
                 @Override
@@ -91,49 +97,64 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
             return;
         }
 
-        int spacerPos = findSpacerPosition(adapter);
-        if (spacerPos < 0) {
-            updateSpacerHeight(0);
-            return;
-        }
-
         int available = grid.getHeight() - grid.getPaddingTop() - grid.getPaddingBottom();
-        if (available <= 0) {
+        int count = adapter.size();
+        if (available <= 0 || count == 0) {
             return;
         }
 
-        int childCount = grid.getChildCount();
-        if (childCount < adapter.size()) {
-            // Not every header is laid out: keep the list scrollable and drop the gap.
-            updateSpacerHeight(0);
+        boolean hasSpacer = findSpacerPosition(adapter) >= 0;
+        int rows = count - (hasSpacer ? 1 : 0);
+        if (rows == 0) {
             return;
         }
 
-        int spacing = getResources().getDimensionPixelSize(R.dimen.browse_headers_vertical_spacing);
-        int contentWithoutSpacer = 0;
-        int laidOutRows = 0;
-        for (int i = 0; i < childCount; i++) {
-            View child = grid.getChildAt(i);
-            int position = grid.getChildAdapterPosition(child);
-            if (position == spacerPos) {
-                continue;
+        float density = getResources().getDisplayMetrics().density;
+        int standardHeight = Math.round(34 * density);
+        int gaps = count - 1;
+        int preferredSpacing = getResources().getDimensionPixelSize(R.dimen.browse_headers_vertical_spacing);
+        int spacing = gaps == 0 ? 0
+                : Math.max(0, Math.min(preferredSpacing, (available - rows * standardHeight) / gaps));
+        if (mHeaderSpacing != spacing) {
+            mHeaderSpacing = spacing;
+            grid.setVerticalSpacing(spacing);
+        }
+        mHeaderHeight = Math.max(1, Math.min(standardHeight, (available - spacing * gaps) / rows));
+        updateSpacerHeight(hasSpacer ? Math.max(0, available - mHeaderHeight * rows - spacing * gaps) : 0);
+
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            RecyclerView.ViewHolder holder = grid.getChildViewHolder(grid.getChildAt(i));
+            if (holder instanceof ItemBridgeAdapter.ViewHolder) {
+                resizeHeader((ItemBridgeAdapter.ViewHolder) holder);
             }
-            contentWithoutSpacer += child.getHeight();
-            laidOutRows++;
         }
+    }
 
-        int expectedRows = adapter.size() - 1;
-        if (laidOutRows < expectedRows) {
-            // Real sections already overflow the sidebar: keep the list scrollable.
-            updateSpacerHeight(0);
+    private void resizeHeader(ItemBridgeAdapter.ViewHolder holder) {
+        View header = holder.getViewHolder().view;
+        TextView label = header.findViewById(R.id.header_label);
+        if (label == null || mHeaderHeight <= 0) {
             return;
         }
-
-        contentWithoutSpacer += spacing * Math.max(0, adapter.size() - 1);
-
-        int bottomPad = Math.round(16 * getResources().getDisplayMetrics().density);
-        int spacer = AccountProfiles.bottomPinSpacerPx(available, contentWithoutSpacer, bottomPad);
-        updateSpacerHeight(spacer);
+        View item = holder.itemView;
+        if (item.getLayoutParams() != null && item.getLayoutParams().height != mHeaderHeight) {
+            item.getLayoutParams().height = mHeaderHeight;
+            item.requestLayout();
+        }
+        View icon = header.findViewById(R.id.header_icon);
+        if (icon != null) {
+            int size = Math.min(mHeaderHeight, Math.round(32 * getResources().getDisplayMetrics().density));
+            if (icon.getLayoutParams().height != size) {
+                icon.getLayoutParams().height = size;
+                icon.getLayoutParams().width = size;
+                icon.requestLayout();
+            }
+        }
+        int textSize = Math.min(Math.round(18 * getResources().getDisplayMetrics().scaledDensity),
+                Math.max(1, Math.round(mHeaderHeight * .68f)));
+        if (label.getTextSize() != textSize) {
+            label.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize);
+        }
     }
 
     private void updateSpacerHeight(int spacerPx) {
@@ -246,6 +267,7 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
 
                 @Override
                 public void onBind(ItemBridgeAdapter.ViewHolder viewHolder) {
+                    resizeHeader(viewHolder);
                     pinAccountsToBottom();
                 }
             };
