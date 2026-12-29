@@ -1,0 +1,8 @@
+<resources>
+    <string name="mundi_performance_mode">وضع الأداء</string>
+    <string-array name="mundi_performance_modes">
+        <item>تلقائي</item>
+        <item>عادي</item>
+        <item>خفيف</item>
+    </string-array>
+</resources>

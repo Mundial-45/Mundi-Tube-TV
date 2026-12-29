@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar de rendimiento en TV
+Modo automático, normal o ligero, reducción temporal de carga de audio por presión crítica de memoria y cancelación de comprobaciones de actualización cuando se abandona Inicio.
+
 ## Preliminar de rendimiento de audio
 Medición de inferencia por frecuencia de muestreo y diagnóstico del cambio al motor ligero.
 

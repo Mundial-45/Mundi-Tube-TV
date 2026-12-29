@@ -287,8 +287,21 @@ public final class AudioPanel {
                 render();
             });
         }
+        button(context.getString(R.string.mundi_performance_mode), this::choosePerformanceMode);
         button(labels[30],this::diagnostics);
         profile.requestFocus();
+    }
+
+    private void choosePerformanceMode() {
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.mundi_performance_mode)
+                .setSingleChoiceItems(R.array.mundi_performance_modes, TvResources.mode(context),
+                        (dialog, selectedMode) -> {
+                            TvResources.setMode(context, selectedMode);
+                            dialog.dismiss();
+                        })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void diagnostics() {
@@ -298,7 +311,7 @@ public final class AudioPanel {
         String report="MundiTube\nAPI "+android.os.Build.VERSION.SDK_INT+
                 "\nABI "+android.os.Build.SUPPORTED_ABIS[0]+
                 "\nLow RAM "+am.isLowRamDevice()+"\nRAM MiB "+TvResources.memory+"\nCPU "+TvResources.cores+"\nLight "+TvResources.lite+
-                "\nHeap MiB "+((runtime.totalMemory()-runtime.freeMemory())/1048576)+
+                "\nHeap limit MiB "+TvResources.heapLimit+"\nHeap MiB "+((runtime.totalMemory()-runtime.freeMemory())/1048576)+
                 "\nDSP "+(values[0]==1)+
                 "\nPCM16 "+(android.os.SystemClock.elapsedRealtime()-MundiProcessor.lastPcm<2000)+
                 "\nAudio engine "+MundiProcessor.audioEngineReason+
