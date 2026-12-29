@@ -193,7 +193,6 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
                     getContext().getString(R.string.mundi_account_reset_name),
                     option -> {
                         profiles.resetCustomName(account);
-                        BrowsePresenter.instance(getContext()).refreshAccountSections();
                         settingsPresenter.closeDialog();
                         show();
                     }));
@@ -212,7 +211,6 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
                 profiles.displayName(account),
                 newValue -> {
                     profiles.setCustomName(account, newValue);
-                    BrowsePresenter.instance(getContext()).refreshAccountSections();
                     show();
                     return true;
                 });
@@ -230,7 +228,6 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
                     iconLabel(key),
                     option -> {
                         profiles.setIconKey(account, key);
-                        BrowsePresenter.instance(getContext()).refreshAccountSections();
                         show();
                     },
                     key.equals(current)));
@@ -291,7 +288,6 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
     private void removeAccount(Account account) {
         getSignInService().removeAccount(account);
         BrowsePresenter.instance(getContext()).refresh(false);
-        BrowsePresenter.instance(getContext()).refreshAccountSections();
     }
 
     private void showAddPasswordDialog(AppDialogPresenter settingsPresenter) {
