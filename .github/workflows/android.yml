@@ -34,7 +34,7 @@ jobs:
           path: android/smarttubetv/build/outputs/apk/ststable/release/*.apk
           if-no-files-found: error
   release:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: ${{ false }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -58,12 +58,12 @@ jobs:
           name: verified
           path: dist/
           retention-days: 7
-      - run: gh release create "v0.1.$MUNDI_CODE" --target "$GITHUB_SHA" --notes-file CHANGELOG.md dist/*.apk dist/SHA256SUMS dist/update.json
+      - run: gh release create "v0.1.$MUNDI_CODE" --prerelease --latest=false --target "30d6f4dc76563f826f083a08cfd9bd5b170fc745" --notes "Menú lateral sin desplazamiento y cuentas fijadas abajo." dist/*.apk dist/SHA256SUMS dist/update.json
         if: inputs.validated
         env:
           GH_TOKEN: ${{ github.token }}
   candidate:
-    if: github.ref == 'refs/heads/desarrollo' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/ci/audio-engines' && github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     permissions:
