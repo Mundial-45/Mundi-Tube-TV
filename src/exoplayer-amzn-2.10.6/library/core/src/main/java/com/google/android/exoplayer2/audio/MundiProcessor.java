@@ -8,6 +8,12 @@ public final class MundiProcessor extends BaseAudioProcessor {
     public static volatile int[] settings = new int[10];
     public static final int LIGHT_ENGINE = 1;
     public static volatile boolean compareOriginal;
+    public static volatile boolean deviceLightAudio;
+    private static volatile long memoryPressureUntilMs;
+
+    public static void onMemoryPressure() {
+        memoryPressureUntilMs = android.os.SystemClock.elapsedRealtime() + 60_000L;
+    }
     public static volatile int bufferedAudioUs;
     public static volatile int inferenceUs;
     public static volatile int inferenceBudgetUs;
@@ -46,7 +52,9 @@ public final class MundiProcessor extends BaseAudioProcessor {
         lastPcm = android.os.SystemClock.elapsedRealtime();
         int[] p=settings;
         boolean original = compareOriginal;
-        boolean light = p.length > 23 && p[23] == LIGHT_ENGINE;
+        boolean pressure = lastPcm < memoryPressureUntilMs;
+        boolean light = deviceLightAudio || pressure || (p.length > 23 && p[23] == LIGHT_ENGINE);
+        String lightReason = pressure ? "memory-pressure" : deviceLightAudio ? "device-light" : "manual-light";
         int amount=p.length>21 && p[0]!=0 && !light ? p[21] : 0;
 
         int capacity=input.remaining()+focus.pending();
@@ -54,7 +62,7 @@ public final class MundiProcessor extends BaseAudioProcessor {
             ByteBuffer output=replaceOutputBuffer(capacity);
             mode = light && p[0]!=0 ? 2 : 0;
             bufferedAudioUs = 0;
-            updateInferenceStats(light && p[0]!=0 ? "manual-light" : "disabled");
+            updateInferenceStats(light && p[0]!=0 ? lightReason : "disabled");
             if (original) output.put(input);
             else dsp.process(input,output,sampleRateHz,channelCount,p);
             output.flip();
@@ -65,7 +73,7 @@ public final class MundiProcessor extends BaseAudioProcessor {
         focus.process(input,work,sampleRateHz,channelCount,amount,original);
         bufferedAudioUs = (int) (1_000_000L * focus.pending() / (2L * channelCount * sampleRateHz));
         mode = amount > 0 && SpeechFocus.supported(sampleRateHz) && !focus.overloaded() ? 1 : 2;
-        updateInferenceStats(amount == 0 ? (light ? "manual-light" : "disabled")
+        updateInferenceStats(amount == 0 ? (light ? lightReason : "disabled")
                 : focus.overloaded() ? "inference-over-budget"
                 : mode == 1 ? "intelligent" : "unsupported-pcm-or-library");
         work.flip();

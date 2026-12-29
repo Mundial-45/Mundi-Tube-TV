@@ -1,0 +1,8 @@
+<resources>
+    <string name="mundi_performance_mode">Modo de rendimiento</string>
+    <string-array name="mundi_performance_modes">
+        <item>Automático</item>
+        <item>Normal</item>
+        <item>Ligero</item>
+    </string-array>
+</resources>

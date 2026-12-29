@@ -60,3 +60,10 @@ la duración del bloque PCM. El procesador pasa al motor ligero si seis
 bloques consecutivos exceden el presupuesto o si lo exceden al menos diez
 de los últimos dieciséis. La decisión se reinicia al vaciar el procesador.
 El tiempo medio mide la llamada a RNNoise, incluida la espera por su bloqueo.
+
+En **Audio → Ajustes avanzados → Modo de rendimiento**, Automático usa la
+política de memoria del dispositivo para la caché de imágenes. Ligero reduce
+esa caché y selecciona el DSP para audio. Normal usa la caché normal. Una
+notificación crítica de memoria activa temporalmente el DSP durante 60 s,
+sin cambiar el perfil guardado. Sigue pendiente medir memoria y CPU en Android
+8 y comprobar la recuperación tras el aviso de memoria en un televisor.
