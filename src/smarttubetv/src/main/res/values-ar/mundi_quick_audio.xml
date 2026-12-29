@@ -7,4 +7,7 @@
         <item>متوسط مرتفع</item>
         <item>مرتفع</item>
     </string-array>
+    <string name="mundi_loudness_meter">الجهارة قصيرة الأمد (LUFS)</string>
+    <string name="mundi_audio_night">الوضع الليلي</string>
+    <string name="mundi_audio_bass">تعزيز الجهير</string>
 </resources>

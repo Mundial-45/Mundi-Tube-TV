@@ -38,6 +38,18 @@ class TestSpeech {
    }
    f.drain(y);
    assert x.rewind().equals(y.flip());
+   // Switch the effect on/off before, inside and after inference boundaries.
+   f.reset(); x.rewind(); y.clear();
+   int block = 0;
+   while (x.position() < compareEnd) {
+    x.limit(Math.min(compareEnd, x.position() + 2 * channels * 137));
+    int amount = block % 9 < 6 ? 65 : 0;
+    f.process(x, y, rate, channels, amount, block % 2 == 0);
+    assert x.position() == y.position() + f.pending();
+    block++;
+   }
+   f.drain(y);
+   assert y.position() == compareEnd && f.pending() == 0;
    x.limit(666*2*channels);x.rewind();y.clear();
    f.process(x,y,rate,channels,85);
    f.reset(); assert f.pending()==0;

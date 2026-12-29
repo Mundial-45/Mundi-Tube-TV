@@ -36,8 +36,46 @@ class TestAudio {
         }
         System.out.println("PASS: 10 bands, -12/0/12 dB within 0.1 dB");
     }
+    static double leveledTone(int channels, int toneHz, int amplitude, boolean lufs) {
+        int rate = 48000;
+        int frames = 20 * rate;
+        DialogueDsp dsp = new DialogueDsp();
+        dsp.configureLeveler(rate);
+        ByteBuffer in = ByteBuffer.allocate(frames * channels * 2).order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer out = ByteBuffer.allocate(in.capacity()).order(ByteOrder.LITTLE_ENDIAN);
+        for (int i = 0; i < frames; i++) {
+            short sample = (short) (amplitude * Math.sin(i * 2.0 * Math.PI * toneHz / rate));
+            for (int c = 0; c < channels; c++) in.putShort(sample);
+        }
+        int[] settings = new int[26];
+        settings[0] = 1;
+        settings[6] = 100;
+        settings[25] = lufs ? 1 : 0;
+        dsp.process(in.flip(), out, rate, channels, settings);
+        assert out.position() == frames * channels * 2;
+        double inputPower = 0, outputPower = 0;
+        for (int i = (frames - rate) * channels * 2; i < out.position(); i += 2) {
+            double input = in.getShort(i), output = out.getShort(i);
+            inputPower += input * input;
+            outputPower += output * output;
+        }
+        return 10 * Math.log10(outputPower / inputPower);
+    }
+
+    static void loudness() {
+        double mono = leveledTone(1, 1000, 5000, true);
+        double stereo = leveledTone(2, 1000, 5000, true);
+        assert Math.abs(mono + .67) < .15 : mono;
+        assert Math.abs(stereo + 3) < .05 : stereo;
+        assert Math.abs(leveledTone(1, 1000, 40, true)) < .05;
+        assert leveledTone(1, 40, 5000, true) > 1;
+        assert Math.abs(leveledTone(2, 1000, 5000, false) - mono) < .15;
+        System.out.println("PASS: K weighting, stereo sum, silence gate and RMS compatibility");
+    }
+
     public static void main(String[] args) {
         bands();
+        loudness();
         for(int rate:new int[]{44100,48000}) for(int channels:new int[]{1,2}) {
             ByteBuffer in=ByteBuffer.allocate(rate*channels*2).order(ByteOrder.LITTLE_ENDIAN);
             new Random(42).nextBytes(in.array());
