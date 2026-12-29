@@ -14,13 +14,13 @@ import java.util.*;
 
 public final class AudioPanel {
     private static final int[][] presets = {
-        new int[22], {1,80,-3,2,0,50,1,0,0,0,20,0,0,0,-2,0,0,2,1,0,0}, {1,60,-2,1,1,45,0,0,0,0},
+        new int[23], {1,80,-3,2,0,50,1,0,0,0,20,0,0,0,-2,0,0,2,1,0,0}, {1,60,-2,1,1,45,0,0,0,0},
         {1,55,1,1,0,65,0,0,0,0}, {1,45,-1,2,1,30,1,0,0,0},
         {1,75,-4,2,0,55,1,0,0,0}, {1,0,2,0,2,10,0,0,0,0},
         {1,35,-1,1,2,45,1,0,0,0}, {1,65,-6,1,-2,95,1,-5,0,0}
     };
-    private static final int[] min = {0,0,-12,-12,-12,0,0,-12,-100,0,0,-12,-12,-12,-12,-12,-12,-12,-12,-12,-12,0};
-    private static final int[] max = {1,100,12,12,12,100,1,12,100,1,100,12,12,12,12,12,12,12,12,12,12,100};
+    private static final int[] min = {0,0,-12,-12,-12,0,0,-12,-100,0,0,-12,-12,-12,-12,-12,-12,-12,-12,-12,-12,0,-20};
+    private static final int[] max = {1,100,12,12,12,100,100,12,100,1,100,12,12,12,12,12,12,12,12,12,12,100,10};
     private static String[] scopes = {null,null,null,"app"};
     private final Context context;
     private final SharedPreferences prefs;
@@ -46,12 +46,13 @@ public final class AudioPanel {
 
     private static int[] read(SharedPreferences prefs, String key) {
         String[] parts = (key.startsWith("snapshot:") ? key.substring(9) : prefs.getString(key,"")).split(",");
-        int[] v = new int[22];
-        if (parts.length == 10 || parts.length == 11 || parts.length == 21 || parts.length == v.length) {
+        int[] v = new int[23];
+        if (parts.length == 10 || parts.length == 11 || parts.length == 21 || parts.length == 22 || parts.length == v.length) {
             try {
                 for (int i=0;i<parts.length;i++)
                     v[i] = Math.max(min[i],Math.min(max[i],Integer.parseInt(parts[i])));
-            } catch (NumberFormatException ignored) { return new int[22]; }
+                if (parts.length < v.length && v[6] == 1) v[6] = 100;
+            } catch (NumberFormatException ignored) { return new int[23]; }
         }
         return v;
     }
@@ -73,7 +74,11 @@ public final class AudioPanel {
     }
 
     private static int[] resolve(SharedPreferences p,String name) {
-        for (int i=0;i<presets.length;i++) if (name.equals(""+i)) return Arrays.copyOf(presets[i],22);
+        for (int i=0;i<presets.length;i++) if (name.equals(""+i)) {
+            int[] preset = Arrays.copyOf(presets[i],23);
+            preset[6] = 0;
+            return preset;
+        }
         return read(p,name);
     }
 
@@ -82,7 +87,7 @@ public final class AudioPanel {
         prefs=store(c);
         labels=c.getResources().getStringArray(R.array.mundi);
         selected=active==null ? prefs.getString("last","0") : active;
-        values=Arrays.copyOf(MundiProcessor.settings,22);
+        values=Arrays.copyOf(MundiProcessor.settings,23);
         list=new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(24,18,24,24);
@@ -147,9 +152,9 @@ public final class AudioPanel {
         bar.setMax(max[i]-min[i]);
         bar.setProgress(values[i]-min[i]);
         bar.setKeyProgressIncrement(max[i]>20 && min[i]==0 ? 5 : 1);
-        String suffix=i==1||i==5||i==8||i==10||i==21 ? "%" : " dB";
-        text.setText(label(i)+"   "+values[i]+suffix);
-        bar.setContentDescription(label(i));
+        String suffix=i==1||i==5||i==6||i==8||i==10||i==21 ? "%" : i==22 ? " dBFS" : " dB";
+        text.setText((i==22 ? "RMS" : label(i))+"   "+(i==22 ? values[i]-20 : values[i])+suffix);
+        bar.setContentDescription(i==22 ? "RMS" : label(i));
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onStartTrackingTouch(SeekBar s){}
             public void onStopTrackingTouch(SeekBar s){}
@@ -157,7 +162,7 @@ public final class AudioPanel {
                 if (!user) return;
                 values[i]=n+min[i];
                 if(i==21)((Button)list.getChildAt(0)).setText((values[21]>0?"✓  ":"")+labels[36]);
-                text.setText(label(i)+"   "+values[i]+suffix);
+                text.setText((i==22 ? "RMS" : label(i))+"   "+(i==22 ? values[i]-20 : values[i])+suffix);
                 save("custom");
             }
         });
@@ -189,7 +194,7 @@ public final class AudioPanel {
             slider(1);
         }
         profile=button(labels[0]+" · "+title(selected),this::choose);
-        button(labels[29],()->{values=new int[22];save("0");render();});
+        button(labels[29],()->{values=new int[23];save("0");render();});
         button((advanced?"− ":"+ ")+labels[37],()->{
             advanced=!advanced;
             render();
@@ -209,7 +214,10 @@ public final class AudioPanel {
             }
             final int k=i;
             if(max[i]!=1) {
-                if(values[0]!=0) slider(i);
+                if(values[0]!=0) {
+                    slider(i);
+                    if (i==6) slider(22);
+                }
             } else if(i==0 || values[0]!=0) {
                 CheckBox box=new CheckBox(context);
                 box.setTag("toggle"+k);

@@ -5,12 +5,58 @@ import java.nio.ByteBuffer;
 /** PCM16, linked stereo dynamics. One instance per sink. */
 public final class DialogueDsp {
     private final float[] low = new float[2], body = new float[2], speech = new float[2];
-    private float envelope, average, gain = 1;
+    private float envelope, gain = 1;
     private int[] previous;
     private static final int[] hz={31,63,125,250,500,1000,2000,4000,8000,16000};
     private final double[] coeff=new double[50], state=new double[40];
     private final int[] bands=new int[10];
     private int count, sampleRate;
+
+    private static final double GATE_POWER = 1e-5; // −50 dBFS
+    private static final double PCM_POWER = 32768.0 * 32768.0;
+    private double[] rmsWindow;
+    private int rmsPosition, rmsFrames;
+    private double rmsSum;
+    private float levelingDb, attack, release;
+
+    public void configureLeveler(int rate) {
+        int frames = Math.multiplyExact(rate, 3);
+        if (rmsWindow == null || rmsWindow.length != frames) {
+            rmsWindow = new double[frames];
+        }
+        attack = (float) -Math.expm1(-1.0 / (rate * 2.5));
+        release = (float) -Math.expm1(-1.0 / (rate * 4.0));
+        resetLeveler();
+    }
+
+    private void resetLeveler() {
+        rmsPosition = rmsFrames = 0;
+        rmsSum = 0;
+        levelingDb = 0;
+    }
+
+    private float adaptiveGain(float left, float right, float amount, double targetPower) {
+        double power = (left * left + right * right) / (2 * PCM_POWER);
+        if (rmsFrames == rmsWindow.length) {
+            rmsSum -= rmsWindow[rmsPosition];
+        } else {
+            rmsFrames++;
+        }
+        rmsWindow[rmsPosition] = power;
+        rmsSum += power;
+        if (++rmsPosition == rmsWindow.length) rmsPosition = 0;
+        if (rmsFrames < rmsWindow.length) return 1f;
+
+        double meanPower = rmsSum / rmsFrames;
+        if (meanPower < GATE_POWER) {
+            levelingDb = Math.min(0, levelingDb) * (1 - release);
+        } else {
+            double correction = 10 * Math.log10(targetPower / meanPower);
+            float requested = amount * (float) Math.max(-3, Math.min(3, correction));
+            levelingDb += (requested - levelingDb) * (requested < levelingDb ? attack : release);
+        }
+        return db(levelingDb);
+    }
 
     // Peaking EQ, transposed direct form II. Skip flat bands and frequencies above Nyquist.
     private void configure(int rate,int[] settings) {
@@ -49,7 +95,8 @@ public final class DialogueDsp {
 
     public void reset() {
         for (int i = 0; i < 2; i++) low[i] = body[i] = speech[i] = 0;
-        envelope = average = 0;
+        envelope = 0;
+        resetLeveler();
         gain = 1;
         previous = null;
         java.util.Arrays.fill(state,0);
@@ -88,9 +135,18 @@ public final class DialogueDsp {
         float left = 1 - Math.max(0,p[8])/100f, right = 1 + Math.min(0,p[8])/100f;
         // Positive reduction attenuates only the stereo difference, never the centre.
         float narrow = p.length>10 ? Math.min(100,Math.max(0,p[10]))*.005f : 0;
+        float amount = Math.max(0, Math.min(100, p[6])) / 100f;
+        boolean leveling = amount > 0 && rmsWindow != null && rmsWindow.length == 3L * rate;
+        if (!leveling && rmsFrames != 0) resetLeveler();
+        int targetOffset = p.length > 22 ? Math.max(-20, Math.min(10, p[22])) : 0;
+        double targetPower = leveling ? Math.pow(10, (-20 + targetOffset) / 10.0) : 0;
         while (in.remaining() >= channels * 2) {
-            float l = filter(in.getShort(),0,a,b,c,bass,mid,presence,treble);
-            float r = channels == 1 ? l : filter(in.getShort(),1,a,b,c,bass,mid,presence,treble);
+            float inputLeft = in.getShort();
+            float inputRight = channels == 1 ? inputLeft : in.getShort();
+            // The RMS meter reads the signal before EQ and manual gain.
+            float correction = leveling ? adaptiveGain(inputLeft, inputRight, amount, targetPower) : 1f;
+            float l = filter(inputLeft,0,a,b,c,bass,mid,presence,treble);
+            float r = channels == 1 ? l : filter(inputRight,1,a,b,c,bass,mid,presence,treble);
             if(count>0){
                 l=equalize(l,0);
                 r=channels==2?equalize(r,1):l;
@@ -103,12 +159,10 @@ public final class DialogueDsp {
             if (p[9] != 0) l = r = (l+r)*.5f;
             float peak = Math.max(Math.abs(l),Math.abs(r));
             envelope += (peak-envelope) * (peak > envelope ? 500f : 5f) / rate;
-            average += (peak-average) * 2f/rate;
             float target = level;
-            if (p[6] != 0 && average > 250) target *= Math.max(.4f,Math.min(3,4500/average));
             if (envelope > threshold) target *= 1 - p[5]*.009f*(1-threshold/envelope);
             gain += (target-gain) * (target < gain ? 500f : 8f) / rate;
-            float safe = Math.min(gain, 32000f/Math.max(1,peak));
+            float safe = Math.min(gain * correction, 32000f/Math.max(1,peak));
             out.putShort((short)Math.round(l*safe*(channels == 1 ? 1 : left)));
             if (channels == 2) out.putShort((short)Math.round(r*safe*right));
         }

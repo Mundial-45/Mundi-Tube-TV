@@ -12,7 +12,9 @@ public final class MundiProcessor extends BaseAudioProcessor {
     private ByteBuffer work=ByteBuffer.allocateDirect(0).order(java.nio.ByteOrder.nativeOrder());
 
     @Override public boolean configure(int hz, int channels, int format) {
-        return setInputFormat(hz, channels, format);
+        boolean changed = setInputFormat(hz, channels, format);
+        if (changed && isActive() && hz > 0) dsp.configureLeveler(hz);
+        return changed;
     }
 
     @Override public boolean isActive() {
