@@ -25,7 +25,10 @@ public final class MundiProcessor extends BaseAudioProcessor {
 
     @Override public boolean configure(int hz, int channels, int format) {
         boolean changed = setInputFormat(hz, channels, format);
-        if (changed && isActive() && hz > 0) dsp.configureLeveler(hz);
+        if (changed && isActive() && hz > 0) {
+            dsp.configureLeveler(hz);
+            focus.prepare(hz);
+        }
         return changed;
     }
 
