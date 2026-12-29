@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar del actualizador
+Progreso y cancelación de descarga, reintento tras fallos y descarte de APK incompletos.
+
 ## Preliminar de continuidad de audio
 Conversión de 44,1 kHz para RNNoise con bloques de 10 ms y conservación de las tramas originales.
 
