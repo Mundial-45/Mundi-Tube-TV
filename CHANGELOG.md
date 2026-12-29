@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar de audio
+Selección del motor ligero por perfil, comparación A/B en directo e indicación de muestras retenidas en milisegundos.
+
 ## 0.1.13 preliminar
 El filtro recupera antes la señal original cuando baja la energía estimada de la voz. La reducción vuelve gradualmente para proteger las sílabas débiles. Puede quedar más fondo.
 

@@ -6,6 +6,9 @@ import java.nio.ByteBuffer;
 public final class MundiProcessor extends BaseAudioProcessor {
     private final DialogueDsp dsp = new DialogueDsp();
     public static volatile int[] settings = new int[10];
+    public static final int LIGHT_ENGINE = 1;
+    public static volatile boolean compareOriginal;
+    public static volatile int bufferedAudioUs;
     public static volatile long lastPcm;
     public static volatile int mode;
     private final SpeechFocus focus=new SpeechFocus();
@@ -26,26 +29,35 @@ public final class MundiProcessor extends BaseAudioProcessor {
         dsp.reset();
         focus.reset();
         mode=0;
+        bufferedAudioUs=0;
     }
 
     @Override public void queueInput(ByteBuffer input) {
         lastPcm = android.os.SystemClock.elapsedRealtime();
         int[] p=settings;
-        int amount=p.length>21 && p[0]!=0?p[21]:0;
-        mode=amount==0?0:(!SpeechFocus.supported(sampleRateHz)||focus.overloaded()?2:1);
+        boolean original = compareOriginal;
+        boolean light = p.length > 23 && p[23] == LIGHT_ENGINE;
+        int amount=p.length>21 && p[0]!=0 && !light ? p[21] : 0;
+
         int capacity=input.remaining()+focus.pending();
         if(amount==0 && focus.pending()==0){
             ByteBuffer output=replaceOutputBuffer(capacity);
-            dsp.process(input,output,sampleRateHz,channelCount,p);
+            mode = light && p[0]!=0 ? 2 : 0;
+            bufferedAudioUs = 0;
+            if (original) output.put(input);
+            else dsp.process(input,output,sampleRateHz,channelCount,p);
             output.flip();
             return;
         }
         if(work.capacity()<capacity)work=ByteBuffer.allocateDirect(capacity+4096).order(java.nio.ByteOrder.nativeOrder());
         work.clear();
-        focus.process(input,work,sampleRateHz,channelCount,amount);
+        focus.process(input,work,sampleRateHz,channelCount,amount,original);
+        bufferedAudioUs = (int) (1_000_000L * focus.pending() / (2L * channelCount * sampleRateHz));
+        mode = amount > 0 && SpeechFocus.supported(sampleRateHz) && !focus.overloaded() ? 1 : 2;
         work.flip();
         ByteBuffer output=replaceOutputBuffer(work.remaining());
-        dsp.process(work,output,sampleRateHz,channelCount,p);
+        if (original) output.put(work);
+        else dsp.process(work,output,sampleRateHz,channelCount,p);
         output.flip();
     }
 
@@ -53,9 +65,11 @@ public final class MundiProcessor extends BaseAudioProcessor {
         if(focus.pending()==0)return;
         work.clear();
         focus.drain(work);
+        bufferedAudioUs = 0;
         work.flip();
         ByteBuffer output=replaceOutputBuffer(work.remaining());
-        dsp.process(work,output,sampleRateHz,channelCount,settings);
+        if (compareOriginal) output.put(work);
+        else dsp.process(work,output,sampleRateHz,channelCount,settings);
         output.flip();
     }
 }

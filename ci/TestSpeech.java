@@ -28,6 +28,16 @@ class TestSpeech {
    f.reset(); x.rewind(); y.clear();
    f.process(x,y,rate,channels,0);
    assert x.rewind().equals(y.flip());
+   // An original comparison must preserve samples and buffer accounting.
+   f.reset(); x.rewind(); y.clear();
+   int compareEnd = x.limit();
+   while (x.position() < compareEnd) {
+    x.limit(Math.min(compareEnd, x.position() + 2 * channels * 337));
+    f.process(x, y, rate, channels, 85, true);
+    assert x.position() == y.position() + f.pending();
+   }
+   f.drain(y);
+   assert x.rewind().equals(y.flip());
    x.limit(666*2*channels);x.rewind();y.clear();
    f.process(x,y,rate,channels,85);
    f.reset(); assert f.pending()==0;

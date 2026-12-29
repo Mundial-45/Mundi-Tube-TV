@@ -30,3 +30,15 @@ La ruta sin reducción de fondo utiliza la cadena ligera. Detecta la recepción 
 El ecualizador encadena diez filtros de pico biquad de Q 1,41 para cada canal. Centros en 31, 63, 125, 250 y 500 Hz y 1, 2, 4, 8 y 16 kHz. Rango de −12 a +12 dB por banda. El ajuste modifica también frecuencias vecinas. Los coeficientes se reutilizan hasta que cambian los parámetros o la frecuencia de muestreo. Las bandas planas y las que alcanzan o superan Nyquist no se procesan. La etapa precede a la reducción estéreo y al limitador. Original conserva la salida sin filtrar.
 
 Diálogos claros atenúa 250 Hz en 2 dB y realza 2 y 4 kHz en 2 y 1 dB. Reduce la diferencia estéreo un 20 %. Son cambios de timbre y posición, sin separación de fuentes. La ventaja subjetiva depende de la mezcla. Los perfiles anteriores de 10 u 11 parámetros se leen con las diez bandas en cero.
+
+## Motores y comparación A/B
+
+El modo ligero ejecuta el DSP de ecualización y dinámica. El modo inteligente usa RNNoise cuando Priorizar diálogos está activado y el formato PCM es compatible. Si la inferencia acumula bloques lentos, el procesador pasa al DSP hasta que se reinicie el flujo. La selección de motor ligero se guarda con el perfil. A/B reproduce el PCM original con el mismo orden y retención de tramas. Al cerrar el panel se recupera el procesamiento del perfil.
+
+El valor en milisegundos indica las muestras retenidas en ese instante. Faltan medir el retardo hasta el altavoz, la compensación de timestamps y la sincronización en sesiones de 30, 60 y 120 minutos. El cálculo de retención se conserva al alternar A/B durante la inferencia.
+
+### Evaluación para el motor avanzado
+
+BandIt es un candidato de investigación para separar diálogos, música y efectos. Conviene verificar los permisos de los pesos y datos, además de la licencia del código. El modelo y su coste deben validarse antes de incorporarlos al APK. [BandIt](https://github.com/kwatcharasupat/bandit)
+
+Para evaluar ONNX Runtime Mobile y LiteRT, comparar cobertura de operadores, memoria pico, tamaño de binarios para ARMv7 y ARM64 y tiempo por bloque solapado. Medir INT8 frente a flotante con atención a consonantes y artefactos. Probar primero CPU en Android 8 y activar aceleradores únicamente cuando las medidas en el dispositivo justifiquen su uso. Sigue pendiente seleccionar y ejecutar un modelo DME en Android.

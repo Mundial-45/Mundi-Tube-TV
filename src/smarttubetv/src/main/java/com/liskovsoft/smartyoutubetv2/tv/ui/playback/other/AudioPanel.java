@@ -14,13 +14,13 @@ import java.util.*;
 
 public final class AudioPanel {
     private static final int[][] presets = {
-        new int[23], {1,80,-3,2,0,50,1,0,0,0,20,0,0,0,-2,0,0,2,1,0,0}, {1,60,-2,1,1,45,0,0,0,0},
+        new int[24], {1,80,-3,2,0,50,1,0,0,0,20,0,0,0,-2,0,0,2,1,0,0}, {1,60,-2,1,1,45,0,0,0,0},
         {1,55,1,1,0,65,0,0,0,0}, {1,45,-1,2,1,30,1,0,0,0},
         {1,75,-4,2,0,55,1,0,0,0}, {1,0,2,0,2,10,0,0,0,0},
         {1,35,-1,1,2,45,1,0,0,0}, {1,65,-6,1,-2,95,1,-5,0,0}
     };
-    private static final int[] min = {0,0,-12,-12,-12,0,0,-12,-100,0,0,-12,-12,-12,-12,-12,-12,-12,-12,-12,-12,0,-20};
-    private static final int[] max = {1,100,12,12,12,100,100,12,100,1,100,12,12,12,12,12,12,12,12,12,12,100,10};
+    private static final int[] min = {0,0,-12,-12,-12,0,0,-12,-100,0,0,-12,-12,-12,-12,-12,-12,-12,-12,-12,-12,0,-20,0};
+    private static final int[] max = {1,100,12,12,12,100,100,12,100,1,100,12,12,12,12,12,12,12,12,12,12,100,10,1};
     private static String[] scopes = {null,null,null,"app"};
     private final Context context;
     private final SharedPreferences prefs;
@@ -46,18 +46,19 @@ public final class AudioPanel {
 
     private static int[] read(SharedPreferences prefs, String key) {
         String[] parts = (key.startsWith("snapshot:") ? key.substring(9) : prefs.getString(key,"")).split(",");
-        int[] v = new int[23];
-        if (parts.length == 10 || parts.length == 11 || parts.length == 21 || parts.length == 22 || parts.length == v.length) {
+        int[] v = new int[24];
+        if (parts.length == 10 || parts.length == 11 || parts.length == 21 || parts.length == 22 || parts.length == 23 || parts.length == v.length) {
             try {
                 for (int i=0;i<parts.length;i++)
                     v[i] = Math.max(min[i],Math.min(max[i],Integer.parseInt(parts[i])));
-                if (parts.length < v.length && v[6] == 1) v[6] = 100;
-            } catch (NumberFormatException ignored) { return new int[23]; }
+                if (parts.length < 23 && v[6] == 1) v[6] = 100;
+            } catch (NumberFormatException ignored) { return new int[24]; }
         }
         return v;
     }
 
     public static void load(Context c,String video,String channel,String type) {
+        MundiProcessor.compareOriginal = false;
         scopes = new String[]{video == null ? null : "v:"+video,
                 channel == null ? null : "c:"+channel,"t:"+type,"app"};
         SharedPreferences p = store(c);
@@ -75,7 +76,7 @@ public final class AudioPanel {
 
     private static int[] resolve(SharedPreferences p,String name) {
         for (int i=0;i<presets.length;i++) if (name.equals(""+i)) {
-            int[] preset = Arrays.copyOf(presets[i],23);
+            int[] preset = Arrays.copyOf(presets[i],24);
             preset[6] = 0;
             return preset;
         }
@@ -87,7 +88,7 @@ public final class AudioPanel {
         prefs=store(c);
         labels=c.getResources().getStringArray(R.array.mundi);
         selected=active==null ? prefs.getString("last","0") : active;
-        values=Arrays.copyOf(MundiProcessor.settings,23);
+        values=Arrays.copyOf(MundiProcessor.settings,24);
         list=new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(24,18,24,24);
@@ -173,10 +174,25 @@ public final class AudioPanel {
         list.removeAllViews();
         Button quick=button((values[0]!=0 && values[21]>0?"✓  ":"")+labels[36],()->{
             if(values[0]!=0 && values[21]>0)values[21]=0;
-            else {values[0]=1;values[21]=85;}
+            else {values[0]=1;values[21]=85;values[23]=0;}
             save("custom");
             render();
         });
+        CheckBox comparison = new CheckBox(context);
+        comparison.setText(R.string.mundi_compare_original);
+        comparison.setTextColor(Color.WHITE);
+        comparison.setChecked(MundiProcessor.compareOriginal);
+        comparison.setOnCheckedChangeListener((view, checked) -> MundiProcessor.compareOriginal = checked);
+        list.addView(comparison);
+        CheckBox light = new CheckBox(context);
+        light.setText(R.string.mundi_light_audio);
+        light.setTextColor(Color.WHITE);
+        light.setChecked(values[23] == MundiProcessor.LIGHT_ENGINE);
+        light.setOnCheckedChangeListener((view, checked) -> {
+            values[23] = checked ? MundiProcessor.LIGHT_ENGINE : 0;
+            save("custom");
+        });
+        list.addView(light);
         TextView status=new TextView(context);
         status.setTextColor(0xff78ead8);
         list.addView(status);
@@ -184,7 +200,9 @@ public final class AudioPanel {
             public void run(){
                 if(status.getParent()!=list)return;
                 boolean missing=MundiProcessor.lastPcm==0 || android.os.SystemClock.elapsedRealtime()-MundiProcessor.lastPcm>2000;
-                status.setText(labels[21]+"\n"+labels[missing?22:MundiProcessor.mode==1?38:MundiProcessor.mode==2?39:40]);
+                status.setText(labels[21]+"\n"+labels[missing?22:MundiProcessor.mode==1?38:MundiProcessor.mode==2?39:40]
+                        + (MundiProcessor.bufferedAudioUs > 0
+                        ? " · " + (MundiProcessor.bufferedAudioUs / 1000) + " ms" : ""));
                 if(status.isAttachedToWindow())status.postDelayed(this,1000);
             }
         };
@@ -194,7 +212,7 @@ public final class AudioPanel {
             slider(1);
         }
         profile=button(labels[0]+" · "+title(selected),this::choose);
-        button(labels[29],()->{values=new int[23];save("0");render();});
+        button(labels[29],()->{values=new int[24];save("0");render();});
         button((advanced?"− ":"+ ")+labels[37],()->{
             advanced=!advanced;
             render();
@@ -303,6 +321,7 @@ public final class AudioPanel {
 
     void show() {
         Dialog dialog=new Dialog(context);
+        dialog.setOnDismissListener(ignored -> MundiProcessor.compareOriginal = false);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         ScrollView scroll=new ScrollView(context);
         scroll.addView(list);

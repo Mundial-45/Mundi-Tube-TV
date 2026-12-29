@@ -35,6 +35,11 @@ public final class SpeechFocus {
         if(state!=null)start(state);
     }
     public void process(ByteBuffer in,ByteBuffer out,int rate,int ch,int reduction){
+        process(in, out, rate, ch, reduction, false);
+    }
+
+    public void process(ByteBuffer in, ByteBuffer out, int rate, int ch, int reduction,
+                        boolean original) {
         if(reduction<=0 || !supported(rate) || overload){
             if(pending()>0)drain(out);
             out.put(in);
@@ -68,7 +73,7 @@ public final class SpeechFocus {
                         float sample=(1-mix)*previous[i*ch+c]+mix*voice;
                         float excess=Math.abs(sample)-28000f;
                         if(excess>0)sample=Math.copySign(28000f+4760f*excess/(4760f+excess),sample);
-                        out.putShort((short)sample);
+                        out.putShort(original ? previous[i*ch+c] : (short)sample);
                     }
                 }
             }

@@ -1,0 +1,4 @@
+<resources>
+    <string name="mundi_compare_original">A/B · Original audio</string>
+    <string name="mundi_light_audio">Lightweight audio engine</string>
+</resources>
