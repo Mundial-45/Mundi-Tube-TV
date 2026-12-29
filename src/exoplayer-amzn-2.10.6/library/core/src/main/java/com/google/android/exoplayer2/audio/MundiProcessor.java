@@ -9,6 +9,9 @@ public final class MundiProcessor extends BaseAudioProcessor {
     public static final int LIGHT_ENGINE = 1;
     public static volatile boolean compareOriginal;
     public static volatile int bufferedAudioUs;
+    public static volatile int inferenceUs;
+    public static volatile int inferenceBudgetUs;
+    public static volatile String audioEngineReason = "disabled";
     public static volatile long lastPcm;
     public static volatile int mode;
     private final SpeechFocus focus=new SpeechFocus();
@@ -30,6 +33,13 @@ public final class MundiProcessor extends BaseAudioProcessor {
         focus.reset();
         mode=0;
         bufferedAudioUs=0;
+        updateInferenceStats("disabled");
+    }
+
+    private void updateInferenceStats(String reason) {
+        audioEngineReason = reason;
+        inferenceUs = focus.inferenceUs();
+        inferenceBudgetUs = focus.inferenceBudgetUs();
     }
 
     @Override public void queueInput(ByteBuffer input) {
@@ -44,6 +54,7 @@ public final class MundiProcessor extends BaseAudioProcessor {
             ByteBuffer output=replaceOutputBuffer(capacity);
             mode = light && p[0]!=0 ? 2 : 0;
             bufferedAudioUs = 0;
+            updateInferenceStats(light && p[0]!=0 ? "manual-light" : "disabled");
             if (original) output.put(input);
             else dsp.process(input,output,sampleRateHz,channelCount,p);
             output.flip();
@@ -54,6 +65,9 @@ public final class MundiProcessor extends BaseAudioProcessor {
         focus.process(input,work,sampleRateHz,channelCount,amount,original);
         bufferedAudioUs = (int) (1_000_000L * focus.pending() / (2L * channelCount * sampleRateHz));
         mode = amount > 0 && SpeechFocus.supported(sampleRateHz) && !focus.overloaded() ? 1 : 2;
+        updateInferenceStats(amount == 0 ? (light ? "manual-light" : "disabled")
+                : focus.overloaded() ? "inference-over-budget"
+                : mode == 1 ? "intelligent" : "unsupported-pcm-or-library");
         work.flip();
         ByteBuffer output=replaceOutputBuffer(work.remaining());
         if (original) output.put(work);

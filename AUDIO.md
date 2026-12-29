@@ -51,3 +51,12 @@ reduce el tiempo disponible entre bloques, además del coste del remuestreo
 y la mezcla. La cuantización INT8 y el rendimiento en ARM quedan pendientes
 de medir antes de habilitar un motor avanzado.
 [Benchmark de CPU de BandIt](https://github.com/kwatcharasupat/bandit/blob/main/benchmarks/dnr-3s-erb48-l1snr-cpu.json)
+
+## Diagnóstico de inferencia
+
+El informe de Audio muestra el motor activo, el tiempo medio de inferencia,
+su presupuesto por bloque y el PCM retenido. El presupuesto usa el 65 % de
+la duración del bloque PCM. El procesador pasa al motor ligero si seis
+bloques consecutivos exceden el presupuesto o si lo exceden al menos diez
+de los últimos dieciséis. La decisión se reinicia al vaciar el procesador.
+El tiempo medio mide la llamada a RNNoise, incluida la espera por su bloqueo.
