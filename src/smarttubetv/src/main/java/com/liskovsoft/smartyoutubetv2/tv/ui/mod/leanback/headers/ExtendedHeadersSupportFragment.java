@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers;
 
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
 import android.view.View;
 import android.util.TypedValue;
 import android.widget.TextView;
@@ -58,6 +60,22 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
         VerticalGridView grid = getVerticalGridView();
         if (grid != null) {
             grid.setScrollEnabled(false);
+            grid.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            int touchSlop = ViewConfiguration.get(grid.getContext()).getScaledTouchSlop();
+            grid.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
+                private float downY;
+
+                @Override
+                public boolean onInterceptTouchEvent(@NonNull RecyclerView recycler, @NonNull MotionEvent event) {
+                    if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                        downY = event.getY();
+                    }
+                    // Leanback's scroll flag controls focus scrolling. Consume vertical
+                    // drags before RecyclerView can move the menu by touch.
+                    return event.getActionMasked() == MotionEvent.ACTION_MOVE
+                            && Math.abs(event.getY() - downY) > touchSlop;
+                }
+            });
             mHeaderSpacing = -1;
             grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> pinAccountsToBottom());
             grid.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
@@ -97,7 +115,16 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
             return;
         }
 
-        int available = grid.getHeight() - grid.getPaddingTop() - grid.getPaddingBottom();
+        if (grid.getWindowAlignment() != VerticalGridView.WINDOW_ALIGN_BOTH_EDGE) {
+            grid.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_BOTH_EDGE);
+        }
+        int[] location = new int[2];
+        grid.getLocationOnScreen(location);
+        android.graphics.Rect visibleWindow = new android.graphics.Rect();
+        grid.getWindowVisibleDisplayFrame(visibleWindow);
+        int visibleHeight = Math.min(grid.getHeight(), visibleWindow.bottom - location[1]);
+        int bottomMargin = Math.round(12 * getResources().getDisplayMetrics().density);
+        int available = visibleHeight - grid.getPaddingTop() - grid.getPaddingBottom() - bottomMargin;
         int count = adapter.size();
         if (available <= 0 || count == 0) {
             return;
