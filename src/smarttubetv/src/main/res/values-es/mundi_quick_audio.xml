@@ -1,0 +1,5 @@
+<resources>
+    <string name="mundi_quick_night">Modo nocturno</string>
+    <string name="mundi_quick_bass">Refuerzo de graves</string>
+    <string name="mundi_quick_profiles">Perfiles de audio</string>
+</resources>

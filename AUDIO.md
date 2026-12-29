@@ -67,3 +67,13 @@ esa caché y selecciona el DSP para audio. Normal usa la caché normal. Una
 notificación crítica de memoria activa temporalmente el DSP durante 60 s,
 sin cambiar el perfil guardado. Sigue pendiente medir memoria y CPU en Android
 8 y comprobar la recuperación tras el aviso de memoria en un televisor.
+
+## Controles rápidos del reproductor
+
+El panel durante el vídeo tiene seis controles. Priorizar diálogos activa
+RNNoise al 85 % si el perfil no tenía un ajuste previo. Volumen automático
+activa el nivelador RMS. Modo nocturno eleva la compresión mínima al 75 %.
+Refuerzo de graves añade 3 dB a la banda grave del DSP. A/B alterna al audio
+original mientras el panel permanece abierto. Perfiles de audio permite
+elegir un perfil, incluido Original. Los parámetros detallados y el modo
+de rendimiento están en la pantalla de Audio de los ajustes generales.

@@ -14,13 +14,13 @@ import java.util.*;
 
 public final class AudioPanel {
     private static final int[][] presets = {
-        new int[24], {1,80,-3,2,0,50,1,0,0,0,20,0,0,0,-2,0,0,2,1,0,0}, {1,60,-2,1,1,45,0,0,0,0},
+        new int[26], {1,80,-3,2,0,50,1,0,0,0,20,0,0,0,-2,0,0,2,1,0,0}, {1,60,-2,1,1,45,0,0,0,0},
         {1,55,1,1,0,65,0,0,0,0}, {1,45,-1,2,1,30,1,0,0,0},
         {1,75,-4,2,0,55,1,0,0,0}, {1,0,2,0,2,10,0,0,0,0},
         {1,35,-1,1,2,45,1,0,0,0}, {1,65,-6,1,-2,95,1,-5,0,0}
     };
-    private static final int[] min = {0,0,-12,-12,-12,0,0,-12,-100,0,0,-12,-12,-12,-12,-12,-12,-12,-12,-12,-12,0,-20,0};
-    private static final int[] max = {1,100,12,12,12,100,100,12,100,1,100,12,12,12,12,12,12,12,12,12,12,100,10,1};
+    private static final int[] min = {0,0,-12,-12,-12,0,0,-12,-100,0,0,-12,-12,-12,-12,-12,-12,-12,-12,-12,-12,0,-20,0,0,0};
+    private static final int[] max = {1,100,12,12,12,100,100,12,100,1,100,12,12,12,12,12,12,12,12,12,12,100,10,1,1,1};
     private static String[] scopes = {null,null,null,"app"};
     private final Context context;
     private final SharedPreferences prefs;
@@ -30,6 +30,7 @@ public final class AudioPanel {
 
     public static void openSettings(Context context) {
         AudioPanel panel = new AudioPanel(context);
+        panel.settingsPanel = true;
         panel.keys = new String[]{null,null,null,"app"};
         panel.selected=panel.prefs.getString("app",panel.prefs.getString("last","0"));
         panel.values = resolve(panel.prefs,panel.selected);
@@ -39,6 +40,7 @@ public final class AudioPanel {
     private String selected;
     private int[] values;
     private Button profile;
+    private boolean settingsPanel;
 
     private static SharedPreferences store(Context c) {
         return c.getSharedPreferences("mundi_audio",0);
@@ -46,13 +48,13 @@ public final class AudioPanel {
 
     private static int[] read(SharedPreferences prefs, String key) {
         String[] parts = (key.startsWith("snapshot:") ? key.substring(9) : prefs.getString(key,"")).split(",");
-        int[] v = new int[24];
-        if (parts.length == 10 || parts.length == 11 || parts.length == 21 || parts.length == 22 || parts.length == 23 || parts.length == v.length) {
+        int[] v = new int[26];
+        if (parts.length == 10 || parts.length == 11 || parts.length == 21 || parts.length == 22 || parts.length == 23 || parts.length == 24 || parts.length == v.length) {
             try {
                 for (int i=0;i<parts.length;i++)
                     v[i] = Math.max(min[i],Math.min(max[i],Integer.parseInt(parts[i])));
                 if (parts.length < 23 && v[6] == 1) v[6] = 100;
-            } catch (NumberFormatException ignored) { return new int[24]; }
+            } catch (NumberFormatException ignored) { return new int[26]; }
         }
         return v;
     }
@@ -76,7 +78,7 @@ public final class AudioPanel {
 
     private static int[] resolve(SharedPreferences p,String name) {
         for (int i=0;i<presets.length;i++) if (name.equals(""+i)) {
-            int[] preset = Arrays.copyOf(presets[i],24);
+            int[] preset = Arrays.copyOf(presets[i],26);
             preset[6] = 0;
             return preset;
         }
@@ -88,7 +90,7 @@ public final class AudioPanel {
         prefs=store(c);
         labels=c.getResources().getStringArray(R.array.mundi);
         selected=active==null ? prefs.getString("last","0") : active;
-        values=Arrays.copyOf(MundiProcessor.settings,24);
+        values=Arrays.copyOf(MundiProcessor.settings,26);
         list=new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(24,18,24,24);
@@ -112,7 +114,8 @@ public final class AudioPanel {
         if (name.startsWith("user:") || name.equals("custom"))
             edit.putString(name,Arrays.toString(values).replaceAll("[^0-9,-]",""));
         edit.apply();
-        profile.setText(labels[0]+" · "+title(name));
+        profile.setText((settingsPanel ? labels[0] : context.getString(R.string.mundi_quick_profiles))
+                + " · " + title(name));
     }
 
     private Button button(String text,Runnable run) {
@@ -170,8 +173,44 @@ public final class AudioPanel {
         list.addView(bar);
     }
 
+    private void quickToggle(String label, boolean checked,
+                             android.widget.CompoundButton.OnCheckedChangeListener action) {
+        CheckBox control = new CheckBox(context);
+        control.setText(label);
+        control.setTextColor(Color.WHITE);
+        control.setChecked(checked);
+        control.setOnCheckedChangeListener(action);
+        list.addView(control);
+    }
+
+    private void setQuickAmount(int index, int amount) {
+        values[index] = amount;
+        if (amount != 0) values[0] = 1;
+        save("custom");
+    }
+
+    private void renderQuick() {
+        quickToggle(labels[36], values[0] != 0 && values[21] > 0, (view, on) -> {
+            if (on) values[23] = 0;
+            setQuickAmount(21, on ? (values[21] > 0 ? values[21] : 85) : 0);
+        });
+        quickToggle(label(6), values[0] != 0 && values[6] > 0,
+                (view, on) -> setQuickAmount(6, on ? (values[6] > 0 ? values[6] : 100) : 0));
+        quickToggle(context.getString(R.string.mundi_quick_night), values[0] != 0 && values[24] != 0,
+                (view, on) -> setQuickAmount(24, on ? 1 : 0));
+        quickToggle(context.getString(R.string.mundi_quick_bass), values[0] != 0 && values[25] != 0,
+                (view, on) -> setQuickAmount(25, on ? 1 : 0));
+        quickToggle(context.getString(R.string.mundi_compare_original), MundiProcessor.compareOriginal,
+                (view, on) -> MundiProcessor.compareOriginal = on);
+        profile = button(context.getString(R.string.mundi_quick_profiles) + " · " + title(selected), this::choose);
+    }
+
     private void render() {
         list.removeAllViews();
+        if (!settingsPanel) {
+            renderQuick();
+            return;
+        }
         Button quick=button((values[0]!=0 && values[21]>0?"✓  ":"")+labels[36],()->{
             if(values[0]!=0 && values[21]>0)values[21]=0;
             else {values[0]=1;values[21]=85;values[23]=0;}
@@ -212,7 +251,7 @@ public final class AudioPanel {
             slider(1);
         }
         profile=button(labels[0]+" · "+title(selected),this::choose);
-        button(labels[29],()->{values=new int[24];save("0");render();});
+        button(labels[29],()->{values=new int[26];save("0");render();});
         button((advanced?"− ":"+ ")+labels[37],()->{
             advanced=!advanced;
             render();
