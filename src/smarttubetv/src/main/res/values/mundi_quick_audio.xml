@@ -1,5 +1,10 @@
 <resources>
-    <string name="mundi_quick_night">Night mode</string>
-    <string name="mundi_quick_bass">Bass boost</string>
-    <string name="mundi_quick_profiles">Audio profiles</string>
+    <string-array name="mundi_quick_presets">
+        <item>Original</item>
+        <item>Simple</item>
+        <item>Light</item>
+        <item>Medium</item>
+        <item>Medium high</item>
+        <item>High</item>
+    </string-array>
 </resources>

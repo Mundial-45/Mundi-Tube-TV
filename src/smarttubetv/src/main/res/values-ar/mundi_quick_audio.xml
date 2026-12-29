@@ -1,5 +1,10 @@
 <resources>
-    <string name="mundi_quick_night">الوضع الليلي</string>
-    <string name="mundi_quick_bass">تعزيز الجهير</string>
-    <string name="mundi_quick_profiles">ملفات الصوت</string>
+    <string-array name="mundi_quick_presets">
+        <item>الأصلي</item>
+        <item>بسيط</item>
+        <item>خفيف</item>
+        <item>متوسط</item>
+        <item>متوسط مرتفع</item>
+        <item>مرتفع</item>
+    </string-array>
 </resources>

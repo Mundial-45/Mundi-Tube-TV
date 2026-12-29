@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.view.Gravity;
+import android.view.View;
 import android.view.Window;
 import android.widget.*;
 import com.google.android.exoplayer2.audio.MundiProcessor;
@@ -20,7 +21,7 @@ public final class AudioPanel {
         {1,35,-1,1,2,45,1,0,0,0}, {1,65,-6,1,-2,95,1,-5,0,0}
     };
     private static final int[] min = {0,0,-12,-12,-12,0,0,-12,-100,0,0,-12,-12,-12,-12,-12,-12,-12,-12,-12,-12,0,-20,0,0,0};
-    private static final int[] max = {1,100,12,12,12,100,100,12,100,1,100,12,12,12,12,12,12,12,12,12,12,100,10,1,1,1};
+    private static final int[] max = {1,100,12,12,12,100,100,12,100,1,100,12,12,12,12,12,12,12,12,12,12,100,10,1,6,0};
     private static String[] scopes = {null,null,null,"app"};
     private final Context context;
     private final SharedPreferences prefs;
@@ -108,14 +109,14 @@ public final class AudioPanel {
     }
 
     private void save(String name) {
+        if (settingsPanel) values[24] = 0;
         selected=active=name;
         MundiProcessor.settings=values.clone();
         SharedPreferences.Editor edit=prefs.edit().putString("last",name);
         if (name.startsWith("user:") || name.equals("custom"))
             edit.putString(name,Arrays.toString(values).replaceAll("[^0-9,-]",""));
         edit.apply();
-        profile.setText((settingsPanel ? labels[0] : context.getString(R.string.mundi_quick_profiles))
-                + " · " + title(name));
+        if (profile != null) profile.setText(labels[0]+" · "+title(name));
     }
 
     private Button button(String text,Runnable run) {
@@ -173,36 +174,69 @@ public final class AudioPanel {
         list.addView(bar);
     }
 
-    private void quickToggle(String label, boolean checked,
-                             android.widget.CompoundButton.OnCheckedChangeListener action) {
-        CheckBox control = new CheckBox(context);
-        control.setText(label);
-        control.setTextColor(Color.WHITE);
-        control.setChecked(checked);
-        control.setOnCheckedChangeListener(action);
-        list.addView(control);
-    }
+    // Existing PCM settings used by the quick presets.
+    private static final int[][] QUICK_AUDIO = {
+            {0, 0, 0, 0},     // Original
+            {15, 15, 0, 1},   // Simple: mild DSP
+            {30, 30, 0, 1},   // Light: stronger DSP
+            {25, 30, 45, 0},  // Medium: RNNoise and DSP
+            {35, 40, 65, 0},
+            {45, 50, 85, 0},
+    };
 
-    private void setQuickAmount(int index, int amount) {
-        values[index] = amount;
-        if (amount != 0) values[0] = 1;
+    private void applyQuickPreset(int preset) {
+        int automaticVolume = values[6];
+        int target = values[22];
+        int[] tuning = QUICK_AUDIO[preset];
+        values = new int[26];
+        values[0] = preset != 0 || automaticVolume != 0 ? 1 : 0;
+        values[1] = tuning[0];
+        values[5] = tuning[1];
+        values[6] = automaticVolume;
+        values[21] = tuning[2];
+        values[22] = target;
+        values[23] = tuning[3];
+        values[24] = preset + 1;
         save("custom");
     }
 
     private void renderQuick() {
-        quickToggle(labels[36], values[0] != 0 && values[21] > 0, (view, on) -> {
-            if (on) values[23] = 0;
-            setQuickAmount(21, on ? (values[21] > 0 ? values[21] : 85) : 0);
+        String[] names = context.getResources().getStringArray(R.array.mundi_quick_presets);
+        android.widget.RadioGroup choices = new android.widget.RadioGroup(context);
+        choices.setOrientation(LinearLayout.VERTICAL);
+        for (String name : names) {
+            android.widget.RadioButton item = new android.widget.RadioButton(context);
+            item.setId(View.generateViewId());
+            item.setText(name);
+            item.setTextColor(Color.WHITE);
+            choices.addView(item);
+        }
+        int preset = values[0] == 0 ? 0 : values[24] - 1;
+        if (preset >= 0 && preset < choices.getChildCount()) {
+            choices.check(choices.getChildAt(preset).getId());
+        }
+        choices.setOnCheckedChangeListener((group, id) -> {
+            View selectedPreset = group.findViewById(id);
+            if (selectedPreset != null) applyQuickPreset(group.indexOfChild(selectedPreset));
         });
-        quickToggle(label(6), values[0] != 0 && values[6] > 0,
-                (view, on) -> setQuickAmount(6, on ? (values[6] > 0 ? values[6] : 100) : 0));
-        quickToggle(context.getString(R.string.mundi_quick_night), values[0] != 0 && values[24] != 0,
-                (view, on) -> setQuickAmount(24, on ? 1 : 0));
-        quickToggle(context.getString(R.string.mundi_quick_bass), values[0] != 0 && values[25] != 0,
-                (view, on) -> setQuickAmount(25, on ? 1 : 0));
-        quickToggle(context.getString(R.string.mundi_compare_original), MundiProcessor.compareOriginal,
-                (view, on) -> MundiProcessor.compareOriginal = on);
-        profile = button(context.getString(R.string.mundi_quick_profiles) + " · " + title(selected), this::choose);
+        list.addView(choices);
+
+        CheckBox automatic = new CheckBox(context);
+        automatic.setText(label(6));
+        automatic.setTextColor(Color.WHITE);
+        automatic.setChecked(values[0] != 0 && values[6] > 0);
+        automatic.setOnCheckedChangeListener((view, on) -> {
+            if (values[0] == 0 && on) {
+                values[6] = 100;
+                applyQuickPreset(0);
+                choices.check(choices.getChildAt(0).getId());
+            } else {
+                values[6] = on ? (values[6] > 0 ? values[6] : 100) : 0;
+                if (values[24] == 1) values[0] = on ? 1 : 0;
+                save("custom");
+            }
+        });
+        list.addView(automatic);
     }
 
     private void render() {

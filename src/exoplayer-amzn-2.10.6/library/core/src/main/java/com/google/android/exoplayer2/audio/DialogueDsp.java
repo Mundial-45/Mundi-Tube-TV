@@ -129,12 +129,9 @@ public final class DialogueDsp {
         if(previous!=p || sampleRate!=rate) configure(rate,p);
         previous = p;
         float a = pole(220,rate), b = pole(950,rate), c = pole(4000,rate);
-        boolean night = p.length > 24 && p[24] != 0;
-        boolean bassBoost = p.length > 25 && p[25] != 0;
-        int compression = night ? Math.max(75, p[5]) : p[5];
-        float bass = db(p[2] - .05f*p[1] + (bassBoost ? 3f : 0f)), mid = db(p[3]);
+        float bass = db(p[2] - .05f*p[1]), mid = db(p[3]);
         float presence = db(p[3] + .07f*p[1]), treble = db(p[4]);
-        float level = db(p[7]), threshold = 26000 - 210*compression;
+        float level = db(p[7]), threshold = 26000 - 210*p[5];
         float left = 1 - Math.max(0,p[8])/100f, right = 1 + Math.min(0,p[8])/100f;
         // Positive reduction attenuates only the stereo difference, never the centre.
         float narrow = p.length>10 ? Math.min(100,Math.max(0,p[10]))*.005f : 0;
@@ -163,7 +160,7 @@ public final class DialogueDsp {
             float peak = Math.max(Math.abs(l),Math.abs(r));
             envelope += (peak-envelope) * (peak > envelope ? 500f : 5f) / rate;
             float target = level;
-            if (envelope > threshold) target *= 1 - compression*.009f*(1-threshold/envelope);
+            if (envelope > threshold) target *= 1 - p[5]*.009f*(1-threshold/envelope);
             gain += (target-gain) * (target < gain ? 500f : 8f) / rate;
             float safe = Math.min(gain * correction, 32000f/Math.max(1,peak));
             out.putShort((short)Math.round(l*safe*(channels == 1 ? 1 : left)));
