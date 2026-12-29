@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar de audio avanzado
+Nivelador LUFS a corto plazo opcional, modo nocturno y refuerzo de graves en ajustes detallados. Pruebas de continuidad PCM al cambiar de procesamiento.
+
 ## Preliminar de audio rápido
 Seis niveles de procesamiento y un interruptor independiente de volumen automático durante la reproducción.
 

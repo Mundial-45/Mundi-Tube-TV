@@ -76,3 +76,22 @@ con RNNoise cuando el formato y el dispositivo lo permiten. Original deja
 el audio sin efectos. El interruptor Volumen automático es independiente
 y se conserva al cambiar de nivel. Los ajustes detallados siguen en la
 pantalla de Audio de los ajustes generales.
+
+## Sonoridad a corto plazo
+
+El nivelador avanzado ofrece RMS y LUFS a corto plazo con ponderación K
+según BS.1770 y ventana de 3 segundos. En estéreo suma la energía de ambos
+canales ponderados. Reutiliza el límite de ±3 dB y la puerta conservadora
+del nivelador. No calcula sonoridad integrada ni certifica cumplimiento de
+EBU R128. Los seis niveles del reproductor mantienen el ajuste RMS/LUFS
+cuando se cambia entre ellos.
+
+El modo nocturno y el refuerzo de graves están en los ajustes detallados.
+Usan la cadena PCM existente. Los cambios de nivel rápido seleccionan
+una configuración completa de efectos y conservan el nivelador automático.
+
+Las pruebas cuentan cada muestra al alternar A/B, activar o desactivar
+RNNoise y drenar bloques parciales. El reloj de ExoPlayer consulta las
+tramas reproducidas por AudioTrack. No se aplica un desplazamiento fijo
+por bloque, ya que el número de tramas retenidas varía. La medición
+de desfase real y la validación a 30, 60 y 120 minutos siguen pendientes.

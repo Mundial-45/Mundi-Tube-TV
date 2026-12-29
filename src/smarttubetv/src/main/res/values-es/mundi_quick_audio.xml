@@ -7,4 +7,7 @@
         <item>Medio alto</item>
         <item>Alto</item>
     </string-array>
+    <string name="mundi_loudness_meter">Sonoridad a corto plazo (LUFS)</string>
+    <string name="mundi_audio_night">Modo nocturno</string>
+    <string name="mundi_audio_bass">Refuerzo de graves</string>
 </resources>
