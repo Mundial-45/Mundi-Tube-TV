@@ -81,3 +81,25 @@ Muestra sintética mono con eSpeak NG 1.52.0, voz ar a velocidad normal. Para co
 > هل تسمع صوتي بوضوح؟ خرج خالد في الصباح الباكر، وشاهد عصفوراً صغيراً على الشجرة. عندما ترتفع الموسيقى يصعب علينا سماع الحوار. أريد أن أسمع كل كلمة حتى نهاية الجملة.
 
 De 710 ventanas activas de 20 ms de voz sola, las caídas superiores a 10 dB pasaron de 19 a 0 al máximo y de 2 a 0 al 85 %. En español se observaron 0 de 355 a ambos niveles. En la mezcla de voz árabe con tonos constantes al 85 %, la atenuación de los tonos pasó de 5,98 a 5,26 dB. La medida de energía no garantiza una voz natural. Pendiente escuchar diálogo real en TV.
+
+## Motores de audio y comparación A/B
+
+En Linux x86_64, la prueba Java/JNI comprobó que la salida A/B en modo Original
+reproduce todas las muestras PCM en orden, también con paquetes irregulares,
+drenaje y formatos mono y estéreo. La prueba incluye 44,1 kHz, 48 kHz y un
+formato que debe pasar sin procesamiento.
+
+En voz sintética se midió la proyección del fondo a 85 % con tonos sostenidos,
+tonos modulados y ruido blanco. Las caídas se midieron sobre voz sola en
+ventanas activas de 20 ms, tanto a 85 % como a 100 %.
+
+| Idioma | Ventanas activas | Caídas mayores de 10 dB en ambos ajustes | Atenuación del fondo al 85 % |
+| --- | ---: | ---: | ---: |
+| Español | 355 | 0 | 4,16 a 6,42 dB |
+| Árabe | 710 | 0 | 4,20 a 6,32 dB |
+| Francés | 299 | 0 | 4,17 a 6,43 dB |
+| Inglés | 337 | 0 | 4,29 a 6,41 dB |
+
+Queda pendiente evaluar habla natural, artefactos, cambio de motor y A/B durante
+la reproducción con mando, carga en ARMv7 y ARM64 y sincronización tras 30,
+60 y 120 minutos. El ensayo sintético no sustituye esas pruebas.

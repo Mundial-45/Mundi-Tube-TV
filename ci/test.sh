@@ -15,5 +15,6 @@ javac -d "$tmp" \
 java -ea -cp "$tmp" TestAccounts
 jdk=$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")
 gcc -shared -fPIC -O3 -Inative/rnnoise -I"$jdk/include" -I"$jdk/include/linux" native/bridge.c native/rnnoise/*.c -lm -o "$tmp/libmundispeech.so"
-javac -d "$tmp" $(find src -name SpeechFocus.java) ci/TestSpeech.java
+javac -d "$tmp" $(find src -name SpeechFocus.java) ci/TestSpeech.java ci/TestInferenceTiming.java
 java -ea -Djava.library.path="$tmp" -cp "$tmp" TestSpeech
+java -ea -cp "$tmp" com.google.android.exoplayer2.audio.TestInferenceTiming

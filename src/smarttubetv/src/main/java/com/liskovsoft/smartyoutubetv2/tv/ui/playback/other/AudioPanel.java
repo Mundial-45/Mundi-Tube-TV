@@ -300,7 +300,10 @@ public final class AudioPanel {
                 "\nLow RAM "+am.isLowRamDevice()+"\nRAM MiB "+TvResources.memory+"\nCPU "+TvResources.cores+"\nLight "+TvResources.lite+
                 "\nHeap MiB "+((runtime.totalMemory()-runtime.freeMemory())/1048576)+
                 "\nDSP "+(values[0]==1)+
-                "\nPCM16 "+(android.os.SystemClock.elapsedRealtime()-MundiProcessor.lastPcm<2000);
+                "\nPCM16 "+(android.os.SystemClock.elapsedRealtime()-MundiProcessor.lastPcm<2000)+
+                "\nAudio engine "+MundiProcessor.audioEngineReason+
+                "\nInference µs "+MundiProcessor.inferenceUs+" / "+MundiProcessor.inferenceBudgetUs+
+                "\nBuffered PCM µs "+MundiProcessor.bufferedAudioUs;
         try {
             String crash=com.liskovsoft.smartyoutubetv2.common.misc.CrashLog.readSummary(context.getCacheDir());
             if(crash!=null && !crash.isEmpty()) report+="\nLast crash\n"+crash;

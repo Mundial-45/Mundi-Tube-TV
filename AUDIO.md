@@ -42,3 +42,21 @@ El valor en milisegundos indica las muestras retenidas en ese instante. Faltan m
 BandIt es un candidato de investigación para separar diálogos, música y efectos. Conviene verificar los permisos de los pesos y datos, además de la licencia del código. El modelo y su coste deben validarse antes de incorporarlos al APK. [BandIt](https://github.com/kwatcharasupat/bandit)
 
 Para evaluar ONNX Runtime Mobile y LiteRT, comparar cobertura de operadores, memoria pico, tamaño de binarios para ARMv7 y ARM64 y tiempo por bloque solapado. Medir INT8 frente a flotante con atención a consonantes y artefactos. Probar primero CPU en Android 8 y activar aceleradores únicamente cuando las medidas en el dispositivo justifiquen su uso. Sigue pendiente seleccionar y ejecutar un modelo DME en Android.
+
+El código de BandIt declara Apache-2.0. El benchmark publicado de la variante
+DnR ERB48 usa 32,6 millones de parámetros y registra unos 2,45 s de
+inferencia por bloque de 3 s en un Intel Core i9-11900K. La cifra no incluye
+una medición del pipeline completo de MundiTube en Android. El solapamiento
+reduce el tiempo disponible entre bloques, además del coste del remuestreo
+y la mezcla. La cuantización INT8 y el rendimiento en ARM quedan pendientes
+de medir antes de habilitar un motor avanzado.
+[Benchmark de CPU de BandIt](https://github.com/kwatcharasupat/bandit/blob/main/benchmarks/dnr-3s-erb48-l1snr-cpu.json)
+
+## Diagnóstico de inferencia
+
+El informe de Audio muestra el motor activo, el tiempo medio de inferencia,
+su presupuesto por bloque y el PCM retenido. El presupuesto usa el 65 % de
+la duración del bloque PCM. El procesador pasa al motor ligero si seis
+bloques consecutivos exceden el presupuesto o si lo exceden al menos diez
+de los últimos dieciséis. La decisión se reinicia al vaciar el procesador.
+El tiempo medio mide la llamada a RNNoise, incluida la espera por su bloqueo.

@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar de rendimiento de audio
+Medición de inferencia por frecuencia de muestreo y diagnóstico del cambio al motor ligero.
+
 ## Preliminar de audio
 Selección del motor ligero por perfil, comparación A/B en directo e indicación de muestras retenidas en milisegundos.
 

@@ -18,14 +18,39 @@ public final class SpeechFocus {
     private final short[] history=new short[N*2], previous=new short[N*2];
     private final float[] mono=new float[N];
     private ByteBuffer state;
-    private int used,channels,slow;
+    private int used,channels;
+    private final InferenceTiming timing = new InferenceTiming();
     private boolean primed,overload;
     private float mix;
     public static boolean supported(int rate){return size>0 && (rate==48000 || rate==44100);}
     public boolean overloaded(){return overload;}
+    public int inferenceUs(){return (int) (timing.averageNs / 1000);}
+    public int inferenceBudgetUs(){return (int) (timing.budgetNs / 1000);}
+
+    // Protect the decoder and UI from sustained inference cost. Isolated stalls
+    // are tolerated. The budget tracks each sample rate's actual block duration.
+    static final class InferenceTiming {
+        private long averageNs, budgetNs;
+        private int recentSlow, samples;
+
+        boolean record(long elapsedNs, int rate) {
+            budgetNs = 650_000_000L * N / rate;
+            averageNs = samples == 0 ? elapsedNs : averageNs + (elapsedNs - averageNs) / 8;
+            recentSlow = ((recentSlow << 1) | (elapsedNs > budgetNs ? 1 : 0)) & 0xFFFF;
+            samples = Math.min(16, samples + 1);
+            return (recentSlow & 0x3F) == 0x3F
+                    || (samples == 16 && Integer.bitCount(recentSlow) >= 10);
+        }
+
+        void reset() {
+            averageNs = budgetNs = 0;
+            recentSlow = samples = 0;
+        }
+    }
     public int pending(){return channels*2*(used+(primed?N:0));}
     public void reset(){
-        used=slow=0; primed=overload=false; mix=0;
+        used=0; primed=overload=false; mix=0;
+        timing.reset();
         if(state!=null)start(state);
     }
     public void drain(ByteBuffer out){
@@ -56,7 +81,7 @@ public final class SpeechFocus {
             long time=System.nanoTime();
             infer(state,mono);
             long cost=System.nanoTime()-time;
-            slow=cost>6500000L?slow+1:Math.max(0,slow-1);
+            boolean overBudget = timing.record(cost, rate);
             if(primed){
                 double dry=1, wet=1;
                 for(int i=0;i<N;i++){
@@ -65,7 +90,7 @@ public final class SpeechFocus {
                 }
                 // Ease back when the estimate would erase a quiet syllable.
                 float ratio=(float)Math.sqrt(wet/dry);
-                float safe=slow>=6?0:target*Math.min(1f,.55f+1.35f*ratio);
+                float safe=overBudget?0:target*Math.min(1f,.55f+1.35f*ratio);
                 for(int i=0;i<N;i++){
                     mix+=(safe<mix?.018f:.002f)*(safe-mix);
                     float voice=mono[i]*1.48f;
@@ -79,7 +104,7 @@ public final class SpeechFocus {
             }
             System.arraycopy(history,0,previous,0,ch*N);
             used=0; primed=true;
-            if(slow>=6){
+            if(overBudget){
                 overload=true;
                 drain(out);
                 out.put(in);
