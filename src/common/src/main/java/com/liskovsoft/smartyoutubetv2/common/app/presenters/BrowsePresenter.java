@@ -36,17 +36,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.provide
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.SectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
-import com.liskovsoft.smartyoutubetv2.common.misc.AccountProfiles;
-import com.liskovsoft.smartyoutubetv2.common.misc.AccountProfiles.AccountRef;
-import com.liskovsoft.smartyoutubetv2.common.misc.AccountProfiles.SidebarRow;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AccountProfileData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -68,8 +63,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private static BrowsePresenter sInstance;
     private final List<BrowseSection> mSections;
     private final List<BrowseSection> mErrorSections;
-    private final List<BrowseSection> mAccountSections;
-    private final Map<Integer, Account> mAccountSectionMap;
     private final Map<Integer, Observable<MediaGroup>> mGridMapping;
     private final Map<Integer, Observable<List<MediaGroup>>> mRowMapping;
     private final Map<Integer, Callable<List<SettingsItem>>> mSettingsGridMapping;
@@ -84,15 +77,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private long mLastUpdateTimeMs = -1;
     private int mBootSectionIndex;
     private int mBootstrapSectionId = -1;
-    private String mAccountSignature = "";
 
     private BrowsePresenter(Context context) {
         super(context);
         mDataSourcePresenter = AppDataSourceManager.instance();
         mSections = new ArrayList<>();
         mErrorSections = new ArrayList<>();
-        mAccountSections = new ArrayList<>();
-        mAccountSectionMap = new HashMap<>();
         mGridMapping = new HashMap<>();
         mRowMapping = new HashMap<>();
         mSettingsGridMapping = new HashMap<>();
@@ -341,8 +331,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             }
         }
 
-        index = appendAccountSections(index);
-
         // Refresh and restore last focus
         int selectedSectionIndex = findSectionIndex(mCurrentSection != null ? mCurrentSection.getId() : -1);
         getView().selectSection(selectedSectionIndex != -1 ? selectedSectionIndex : mBootSectionIndex, false);
@@ -504,9 +492,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     @Override
     public void onSectionFocused(int sectionId) {
-        if (AccountProfiles.isAccountChromeSection(sectionId)) {
-            return;
-        }
         saveSelectedItems(); // save previous state
         mCurrentSection = findSectionById(sectionId);
         mCurrentVideo = null; // fast scroll through the sections (fix empty selected item)
@@ -516,73 +501,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     @Override
     public void onSectionLongPressed(int sectionId) {
-        if (AccountProfiles.isAccountChromeSection(sectionId)) {
-            return;
-        }
         SectionMenuPresenter.instance(getContext()).showMenu(findSectionById(sectionId));
-    }
-
-    public void onAccountSectionClicked(int sectionId) {
-        try {
-            if (!AccountProfiles.isAccountSection(sectionId) || getContext() == null) {
-                return;
-            }
-
-            Account account = mAccountSectionMap.get(sectionId);
-            if (account == null) {
-                account = findAccountForSection(sectionId);
-            }
-
-            boolean alreadySelected = account != null && account.isSelected();
-            if (AccountProfiles.sidebarClick(account != null, alreadySelected) != AccountProfiles.CLICK_SWITCH) {
-                return;
-            }
-
-            AccountSelectionPresenter.instance(getContext()).selectAccount(account);
-        } catch (RuntimeException e) {
-            Log.e(TAG, "Account sidebar click ignored: %s", e.getMessage());
-        }
-    }
-
-    private Account findAccountForSection(int sectionId) {
-        List<Account> accounts = getSignInService() != null ? getSignInService().getAccounts() : null;
-        if (accounts == null) {
-            return null;
-        }
-
-        int index = sectionId - AccountProfiles.SECTION_BASE;
-        if (index < 0 || index >= accounts.size()) {
-            return null;
-        }
-
-        return accounts.get(index);
-    }
-
-    public void refreshAccountSections() {
-        if (getView() == null) {
-            return;
-        }
-        String signature = accountSignature();
-        if (signature.equals(mAccountSignature)) {
-            return;
-        }
-        updateSections();
-    }
-
-    private String accountSignature() {
-        List<Account> accounts = getSignInService().getAccounts();
-        if (accounts == null || accounts.isEmpty()) {
-            return "";
-        }
-        AccountProfileData profiles = AccountProfileData.instance(getContext());
-        StringBuilder signature = new StringBuilder();
-        for (Account account : accounts) {
-            signature.append(AccountProfileData.keyOf(account)).append('|')
-                    .append(profiles.displayName(account)).append('|')
-                    .append(profiles.iconKey(account)).append('|')
-                    .append(account.isSelected()).append(';');
-        }
-        return signature.toString();
     }
 
     @Override
@@ -1041,12 +960,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             }
         }
 
-        for (BrowseSection section : mAccountSections) {
-            if (section.getId() == sectionId) {
-                return section;
-            }
-        }
-
         return null;
     }
 
@@ -1075,99 +988,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             }
         }
 
-        for (BrowseSection section : mAccountSections) {
-            if (section.isEnabled()) {
-                sectionIndex++;
-                if (section.getId() == sectionId) {
-                    return sectionIndex;
-                }
-            }
-        }
-
         return -1;
-    }
-
-    private int appendAccountSections(int index) {
-        mAccountSections.clear();
-        mAccountSectionMap.clear();
-        mAccountSignature = accountSignature();
-
-        AccountsData accountsData = AccountsData.instance(getContext());
-        if (accountsData.getAccountPassword() != null && !accountsData.isPasswordAccepted()) {
-            return index;
-        }
-
-        List<Account> accounts = getSignInService().getAccounts();
-        if (accounts == null || accounts.isEmpty()) {
-            return index;
-        }
-
-        List<Account> safeAccounts = new ArrayList<>();
-        List<AccountRef> refs = new ArrayList<>();
-        for (Account account : accounts) {
-            if (account == null) {
-                continue;
-            }
-            safeAccounts.add(account);
-            refs.add(new AccountRef(account.getId(), account.getName(), account.getEmail(), account.isSelected()));
-        }
-
-        if (safeAccounts.isEmpty()) {
-            return index;
-        }
-
-        AccountProfileData profiles = AccountProfileData.instance(getContext());
-        List<SidebarRow> rows = AccountProfiles.sidebarRows(
-                refs, profiles.snapshot(), getContext().getString(R.string.mundi_account_active));
-
-        if (!rows.isEmpty()) {
-            BrowseSection spacer = new BrowseSection(
-                    AccountProfiles.SPACER_SECTION_ID,
-                    "",
-                    BrowseSection.TYPE_SPACER,
-                    -1,
-                    false);
-            mAccountSections.add(spacer);
-            getView().addSection(index++, spacer);
-        }
-
-        for (int i = 0; i < rows.size(); i++) {
-            SidebarRow row = rows.get(i);
-            Account account = i < safeAccounts.size() ? safeAccounts.get(i) : row.account != null
-                    ? findAccountByRef(safeAccounts, row.account) : null;
-            if (account == null) {
-                continue;
-            }
-            BrowseSection section = new BrowseSection(
-                    row.sectionId,
-                    row.title,
-                    BrowseSection.TYPE_ACCOUNT,
-                    AccountProfileData.iconResId(row.iconKey),
-                    false,
-                    account);
-            mAccountSections.add(section);
-            mAccountSectionMap.put(row.sectionId, account);
-            getView().addSection(index++, section);
-        }
-
-        return index;
-    }
-
-    private Account findAccountByRef(List<Account> accounts, AccountRef ref) {
-        if (accounts == null || ref == null) {
-            return null;
-        }
-        for (Account account : accounts) {
-            if (account == null) {
-                continue;
-            }
-            if (account.getId() == ref.id
-                    && Helpers.equals(account.getEmail(), ref.email)
-                    && Helpers.equals(account.getName(), ref.name)) {
-                return account;
-            }
-        }
-        return null;
     }
 
     private BrowseSection findNearestSection(int sectionId) {

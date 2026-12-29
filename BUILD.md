@@ -42,3 +42,5 @@ Para instalar el APK universal desde Windows activa la depuración del dispositi
 La prueba de actualización usa una rama auxiliar ci/android8 con dos compilaciones x86 aisladas para el emulador. No distribuyas esos archivos como versiones ARM.
 
 El selector manual de 0.1.5 consulta las 30 publicaciones recientes. Acepta etiquetas v0.1.N con código positivo y creciente y omite borradores. Requiere el campo digest SHA-256 de GitHub y los nombres publicados Mundi-Tube-TV.apk, Mundi-Tube-TV-armv7.apk y Mundi-Tube-TV-arm64.apk. Al cambiar el esquema de versiones hay que migrar el selector antes de dejar de publicar etiquetas compatibles. El permiso de instalación y la confirmación corresponden a Android. El proveedor privado solo expone el directorio de caché tube-update mediante permisos temporales de lectura.
+
+Para la estimación de voz instala GCC en Linux y el NDK de Android para Linux x86_64. Exporta ANDROID_NDK_HOME con la ruta del NDK o instala uno en ANDROID_HOME/ndk. prepare.sh compila ambas bibliotecas nativas para API 26 y copia la licencia. Las pruebas locales compilan también el puente JNI del equipo.

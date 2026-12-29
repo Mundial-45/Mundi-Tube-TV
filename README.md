@@ -1,5 +1,7 @@
 # Mundi Tube TV
 
+**Priorizar diálogos** reduce el fondo mediante estimación local de voz. Se activa desde Audio durante un vídeo. Consulta el [manual](MANUAL.md).
+
 Cliente Android TV en desarrollo para Android 8 o posterior. Paquete `com.mundi.tubetv`. El perfil Original conserva las muestras PCM. En el reproductor, el icono turquesa de ecualizador abre Audio. Hay textos en español, francés, árabe e inglés.
 
 **Estado** · No hay versión estable aprobada. Los artefactos internos sin firma no son instaladores. Consulta [validación](PRUEBAS.md) antes de distribuir.

@@ -14,5 +14,6 @@ for abi in universal arm64-v8a armeabi-v7a; do
   expected=$abi
   if [[ $abi == universal ]]; then expected="arm64-v8a armeabi-v7a"; fi
   echo "$abi · $libs"
+  for arch in $expected; do unzip -p "$apk" "lib/$arch/libmundispeech.so" >/dev/null; done
   [[ "$libs" == "$expected" ]]
 done

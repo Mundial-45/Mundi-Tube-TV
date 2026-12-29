@@ -21,7 +21,7 @@
     <item>Sports</item>
     <item>Night</item>
     <item>Custom</item>
-    <item>Light mode · No source separation. Music and effects stay mixed.</item>
+    <item>Music and effects are reduced together.</item>
     <item>No recent mono/stereo PCM16 signal</item>
     <item>Save or replace by name</item>
     <item>Delete profile</item>
@@ -35,5 +35,11 @@
     <item>10-band EQ</item>
     <item>Flat EQ</item>
     <item>Reduced image cache</item>
+    <item>Reduce background</item>
+    <item>Prioritize dialogue</item>
+    <item>Advanced settings</item>
+    <item>On-device speech estimation</item>
+    <item>Light mode · Background reduction unavailable</item>
+    <item>Background reduction off</item>
 </string-array>
 </resources>

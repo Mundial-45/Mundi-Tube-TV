@@ -1,5 +1,7 @@
 # Uso con mando
 
+**Para oír la conversación**, abre el ecualizador turquesa durante el vídeo y pulsa **Priorizar diálogos**. Comienza en 85 %. Baja **Reducir fondo** si la voz pierde naturalidad. La música y los efectos bajan juntos. Prueba Original para comparar. Si aparece «Sin señal PCM16», elige una pista estéreo y evita el paso directo de audio. Los controles de perfil, ecualización y diagnóstico están en Ajustes avanzados.
+
 1. Navega con las flechas y confirma con OK. En Ajustes de interfaz configura las secciones disponibles y el tamaño. El diseño y las opciones de la barra lateral proceden de SmartTube.
 2. Durante un vídeo abre los controles y selecciona el ecualizador turquesa. El panel derecho no solicita pausa. Atrás cierra el panel. En Ajustes también encontrarás Audio · Ecualizador.
 3. Pulsa el nombre del perfil y prueba Diálogos claros. Usa arriba y abajo para elegir el ajuste e izquierda y derecha para cambiarlo. Si el sonido resulta áspero reduce voces y ganancia. Para recuperar el sonido sin procesar selecciona Original.

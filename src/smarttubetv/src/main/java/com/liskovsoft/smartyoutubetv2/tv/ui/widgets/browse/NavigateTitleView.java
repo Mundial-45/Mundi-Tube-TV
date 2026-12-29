@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -36,11 +37,14 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.TooltipCompatHandler;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.MundiSearchBar;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AccountProfileData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 
 import static androidx.leanback.widget.TitleViewAdapter.BRANDING_VIEW_VISIBLE;
 import static androidx.leanback.widget.TitleViewAdapter.FULL_VIEW_VISIBLE;
@@ -54,6 +58,7 @@ import static androidx.leanback.widget.TitleViewAdapter.SEARCH_VIEW_VISIBLE;
  */
 public class NavigateTitleView extends TitleView implements OnDataChange, AccountChangeListener {
     private LongClickSearchOrbView mAccountView;
+    private final List<LongClickSearchOrbView> mExtraAccountViews = new ArrayList<>();
     private SearchOrbView mLanguageView;
     private SearchOrbView mExitPip;
     private TextView mPipTitle;
@@ -62,13 +67,10 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private DateTimeView mGlobalClock;
     private DateTimeView mGlobalDate;
     private SearchOrbView mSearchOrbView;
-    private MundiSearchBar mSearchBar;
-    private View.OnClickListener mSearchClickListener;
     private boolean mInitDone;
     private int mFlags = FULL_VIEW_VISIBLE;
     private int mIconWidth;
     private int mIconHeight;
-    private boolean mIsSearchOrbEnabled;
     private boolean mIsAccountViewEnabled;
     private boolean mIsLanguageViewEnabled;
     private boolean mIsGlobalClockEnabled;
@@ -127,8 +129,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
         // Gives focus to the SearchOrb first....if not...default to normal descendant focus search
-        View search = mSearchBar != null ? mSearchBar : getSearchAffordanceView();
-        return (search != null && search.requestFocus()) || super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
+        return getSearchAffordanceView().requestFocus() || super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
     }
 
     @Override
@@ -152,17 +153,12 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mBrandingVisibility = (flags & BRANDING_VIEW_VISIBLE) == BRANDING_VIEW_VISIBLE
                 ? View.VISIBLE : View.INVISIBLE;
 
-        if (mSearchOrbView != null) {
-            mSearchOrbView.setVisibility(View.GONE);
-        }
 
-        if (mSearchBar != null) {
-            mSearchBar.setVisibility(mSearchVisibility);
-            mSearchBar.applyThirdWidth();
-        }
-
-        if (mAccountView != null) {
-            mAccountView.setVisibility(View.GONE);
+        if (mIsAccountViewEnabled) {
+            mAccountView.setVisibility(mSearchVisibility);
+            for (LongClickSearchOrbView orb : mExtraAccountViews) {
+                orb.setVisibility(mSearchVisibility);
+            }
         }
 
         if (mIsLanguageViewEnabled) {
@@ -202,25 +198,14 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         MainUIData mainUIData = MainUIData.instance(getContext());
 
         mSearchOrbView = findViewById(R.id.title_orb);
-        if (mSearchOrbView != null) {
-            mSearchOrbView.setVisibility(View.GONE);
-        }
-
-        mSearchBar = findViewById(R.id.mundi_search_bar);
-        if (mSearchBar != null) {
-            mSearchBar.applyThirdWidth();
-            mSearchBar.refreshHint();
-            mSearchBar.setOnClickListener(v -> {
-                if (mSearchClickListener != null) {
-                    mSearchClickListener.onClick(v);
-                }
-            });
-        }
 
         mAccountView = findViewById(R.id.account_orb);
-        if (mAccountView != null) {
-            mAccountView.setVisibility(View.GONE);
-        }
+        mAccountView.setOnOrbClickedListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
+        mAccountView.setOnOrbLongClickedListener(v -> {
+            AccountSettingsPresenter.instance(getContext()).show();
+            return true;
+        });
+        TooltipCompatHandler.setTooltipText(mAccountView, getContext().getString(R.string.settings_accounts));
 
         mLanguageView = findViewById(R.id.language_orb);
         mLanguageView.setOnOrbClickedListener(v -> LanguageSettingsPresenter.instance(getContext()).show());
@@ -246,20 +231,13 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private void updateButtonsVisibility() {
         MainUIData mainUIData = MainUIData.instance(getContext());
 
-        mIsSearchOrbEnabled = false;
-        mIsAccountViewEnabled = false;
+        mIsAccountViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS);
         mIsLanguageViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE);
         mIsGlobalClockEnabled = GeneralData.instance(getContext()).isGlobalClockEnabled();
 
-        if (mSearchOrbView != null) {
-            mSearchOrbView.setVisibility(View.GONE);
-        }
-        if (mSearchBar != null) {
-            mSearchBar.applyThirdWidth();
-            mSearchBar.refreshHint();
-        }
-        if (mAccountView != null) {
-            mAccountView.setVisibility(View.GONE);
+        mAccountView.setVisibility(mIsAccountViewEnabled ? mSearchVisibility : View.GONE);
+        for (LongClickSearchOrbView orb : mExtraAccountViews) {
+            orb.setVisibility(mAccountView.getVisibility());
         }
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
@@ -285,12 +263,13 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         if (hasWindowFocus) { // pip window closed, dialog closed
             applyPipParameters();
+            updateAccountIcon();
         }
     }
 
     @Override
     public void onAccountChanged(Account account) {
-        updateAccountIcon();
+        post(this::updateAccountIcon);
     }
 
     private void applyPipParameters() {
@@ -311,18 +290,73 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             return;
         }
 
-        Account current = MediaServiceManager.instance().getSelectedAccount();
-
-        if (current != null && current.getAvatarImageUrl() != null) {
-            loadIcon(mAccountView, current.getAvatarImageUrl(), false);
-            String accountName = current.getName() != null ? current.getName() : current.getEmail();
-            //TooltipCompatHandler.setTooltipText(mAccountView, Utils.updateTooltip(getContext(), accountName));
-            TooltipCompatHandler.setTooltipText(mAccountView, accountName);
+        AccountsData preferences = AccountsData.instance(getContext());
+        boolean locked = preferences.getAccountPassword() != null && !preferences.isPasswordAccepted();
+        if (locked) {
+            showAccountOrbs(java.util.Collections.emptyList());
         } else {
-            Colors orbColors = mAccountView.getOrbColors();
-            mAccountView.setOrbColors(new Colors(orbColors.color, orbColors.brightColor, ContextCompat.getColor(getContext(), R.color.orb_icon_color)));
-            mAccountView.setOrbIcon(ContextCompat.getDrawable(getContext(), R.drawable.browse_title_account));
-            TooltipCompatHandler.setTooltipText(mAccountView, getContext().getString(R.string.dialog_account_none));
+            MediaServiceManager.instance().loadAccounts(this::showAccountOrbs);
+        }
+    }
+
+    private void showAccountOrbs(List<Account> accounts) {
+        List<Account> available = new ArrayList<>();
+        if (accounts != null) {
+            for (Account account : accounts) {
+                if (account != null) available.add(account);
+            }
+        }
+        LinearLayout parent = (LinearLayout) mAccountView.getParent();
+        int extras = Math.max(0, available.size() - 1);
+        while (mExtraAccountViews.size() > extras) {
+            parent.removeView(mExtraAccountViews.remove(mExtraAccountViews.size() - 1));
+        }
+        while (mExtraAccountViews.size() < extras) {
+            LongClickSearchOrbView orb = new LongClickSearchOrbView(getContext());
+            orb.setId(View.generateViewId());
+            orb.setOrbColors(mAccountView.getOrbColors());
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    (LinearLayout.LayoutParams) mAccountView.getLayoutParams());
+            parent.addView(orb, parent.indexOfChild(mAccountView) + mExtraAccountViews.size() + 1, params);
+            mExtraAccountViews.add(orb);
+        }
+
+        boolean rtl = parent.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        View previous = mSearchOrbView;
+        AccountProfileData profiles = AccountProfileData.instance(getContext());
+        for (int i = 0; i < Math.max(1, available.size()); i++) {
+            LongClickSearchOrbView orb = i == 0 ? mAccountView : mExtraAccountViews.get(i - 1);
+            Account account = available.isEmpty() ? null : available.get(i);
+            String name = account == null ? getContext().getString(R.string.settings_accounts)
+                    : profiles.displayName(account);
+            orb.setVisibility(mSearchVisibility);
+            orb.setContentDescription(name);
+            TooltipCompatHandler.setTooltipText(orb, name);
+            orb.setOrbIcon(ContextCompat.getDrawable(getContext(), account == null
+                    ? R.drawable.browse_title_account : profiles.iconResId(account)));
+            orb.setAlpha(account == null || account.isSelected() ? 1f : .65f);
+            orb.setOnOrbClickedListener(v -> {
+                AccountSelectionPresenter presenter = AccountSelectionPresenter.instance(getContext());
+                if (account == null) presenter.show();
+                else if (!account.isSelected()) presenter.selectAccount(account);
+            });
+            orb.setOnOrbLongClickedListener(v -> {
+                AccountSettingsPresenter.instance(getContext()).show();
+                return true;
+            });
+            linkOrbs(previous, orb, rtl);
+            previous = orb;
+        }
+        linkOrbs(previous, mLanguageView, rtl);
+    }
+
+    private static void linkOrbs(View first, View second, boolean rtl) {
+        if (rtl) {
+            first.setNextFocusLeftId(second.getId());
+            second.setNextFocusRightId(first.getId());
+        } else {
+            first.setNextFocusRightId(second.getId());
+            second.setNextFocusLeftId(first.getId());
         }
     }
 
@@ -384,20 +418,6 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
                         view.setOrbIcon(resource);
                     }
                 });
-    }
-
-    @Override
-    public View getSearchAffordanceView() {
-        return mSearchBar != null ? mSearchBar : super.getSearchAffordanceView();
-    }
-
-    @Override
-    public void setOnSearchClickedListener(View.OnClickListener listener) {
-        mSearchClickListener = listener;
-        super.setOnSearchClickedListener(listener);
-        if (mSearchBar != null) {
-            mSearchBar.setOnClickListener(listener);
-        }
     }
 
     @Override
