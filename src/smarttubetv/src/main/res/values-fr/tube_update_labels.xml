@@ -11,4 +11,5 @@
     <item>Recherche ou vérification impossible</item>
     <item>Action indisponible</item>
     <item>Vérifier au démarrage</item>
-</string-array></resources>
+</string-array><string name="mundi_update_retry">Réessayer</string>
+</resources>

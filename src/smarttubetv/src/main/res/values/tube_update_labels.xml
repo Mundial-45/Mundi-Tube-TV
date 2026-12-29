@@ -11,4 +11,5 @@
     <item>Unable to check or verify the update</item>
     <item>Activity unavailable</item>
     <item>Check at startup</item>
-</string-array></resources>
+</string-array><string name="mundi_update_retry">Retry</string>
+</resources>

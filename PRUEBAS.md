@@ -103,3 +103,13 @@ ventanas activas de 20 ms, tanto a 85 % como a 100 %.
 Queda pendiente evaluar habla natural, artefactos, cambio de motor y A/B durante
 la reproducción con mando, carga en ARMv7 y ARM64 y sincronización tras 30,
 60 y 120 minutos. El ensayo sintético no sustituye esas pruebas.
+
+## Comprobación básica de TV mediante ADB
+
+Con una TV de pruebas conectada, ejecutar
+`bash ci/tv-smoke.sh SERIAL /tmp/munditube-tv` desde la raíz.
+La prueba reinicia MundiTube, registra el arranque en frío, envía pulsaciones
+D-pad y guarda informes de memoria y tramas. Para comparar rendimiento,
+usar el mismo televisor y repetir con ambas versiones. El informe de
+tramas mide la interfaz. La prueba básica no verifica cada destino del foco
+ni mide cuadros descartados por el decodificador de vídeo.

@@ -91,19 +91,99 @@ public final class TubeUpdates {
             });
         },"tube-updates").start();
     }
+    private static final class DownloadProgress {
+        volatile boolean cancelled;
+        volatile long received;
+        volatile long total = -1;
+
+        void check() throws InterruptedIOException {
+            if (cancelled) throw new InterruptedIOException();
+        }
+    }
+
+    private void startDownload(String url, String tag, String digest) {
+        if (host.isFinishing() || host.isDestroyed() || !busy.compareAndSet(false,true)) return;
+        DownloadProgress progress = new DownloadProgress();
+        ProgressDialog dialog = new ProgressDialog(host);
+        dialog.setMessage(s[6]);
+        dialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
+        dialog.setMax(100);
+        dialog.setIndeterminate(true);
+        dialog.setButton(DialogInterface.BUTTON_NEGATIVE,
+                host.getText(android.R.string.cancel), (view, which) -> progress.cancelled = true);
+        dialog.setOnCancelListener(view -> progress.cancelled = true);
+        dialog.show();
+        android.os.Handler handler = new android.os.Handler(host.getMainLooper());
+        Runnable refresh = new Runnable() {
+            @Override public void run() {
+                if (host.isFinishing() || host.isDestroyed()) {
+                    progress.cancelled = true;
+                    return;
+                }
+                if (!dialog.isShowing() || progress.cancelled) return;
+                long total = progress.total;
+                if (total > 0) {
+                    dialog.setIndeterminate(false);
+                    dialog.setProgress((int) Math.min(100, 100L * progress.received / total));
+                }
+                handler.postDelayed(this, 200);
+            }
+        };
+        handler.post(refresh);
+        new Thread(() -> {
+            Runnable result;
+            try {
+                result = download(url, tag, digest, progress);
+            } catch (Exception failure) {
+                result = () -> new AlertDialog.Builder(host).setMessage(s[9])
+                        .setPositiveButton(R.string.mundi_update_retry,
+                                (view, which) -> startDownload(url, tag, digest))
+                        .setNegativeButton(android.R.string.cancel, null).show();
+            }
+            Runnable completion = result;
+            host.runOnUiThread(() -> {
+                handler.removeCallbacks(refresh);
+                if (dialog.isShowing()) dialog.dismiss();
+                if (progress.cancelled || host.isFinishing() || host.isDestroyed()) {
+                    new File(new File(host.getCacheDir(), "tube-update"), "candidate.apk").delete();
+                    busy.set(false);
+                    return;
+                }
+                busy.set(false);
+                completion.run();
+            });
+        }, "tube-download").start();
+    }
+
     static void get(String url,OutputStream out,long limit) throws Exception {
+        get(url, out, limit, null);
+    }
+
+    private static void get(String url, OutputStream out, long limit, DownloadProgress progress)
+            throws Exception {
+        if (progress != null) progress.check();
         HttpURLConnection conn=(HttpURLConnection)new URL(url).openConnection();
         conn.setConnectTimeout(12000);
         conn.setReadTimeout(20000);
         conn.setRequestProperty("User-Agent","Mundi-Tube-TV");
         try(InputStream input=conn.getInputStream()){
             if(conn.getResponseCode()!=200 || !"https".equals(conn.getURL().getProtocol()))throw new IOException();
+            long total = conn.getContentLengthLong();
+            if (total > limit) throw new IOException();
+            if (progress != null) progress.total = total;
             byte[] buf=new byte[32768];
-            int n;
-            while((n=input.read(buf))!=-1){
+            long received = 0;
+            while (true) {
+                if (progress != null) progress.check();
+                int n = input.read(buf);
+                if (n == -1) break;
                 if((limit-=n)<0)throw new IOException();
                 out.write(buf,0,n);
+                received += n;
+                if (progress != null) progress.received = received;
             }
+            if (total >= 0 && received != total) throw new IOException();
+            if (progress != null) progress.check();
         }finally{conn.disconnect();}
     }
     static JSONObject select(JSONArray list,int installed,boolean preview) throws Exception {
@@ -136,19 +216,19 @@ public final class TubeUpdates {
             if(!digest.matches("sha256:[0-9a-f]{64}"))throw new IOException();
             String url="https://github.com/"+REPO+"/releases/download/"+tag+"/"+name;
             return ()->new AlertDialog.Builder(host).setTitle(tag+" · "+name).setMessage(message)
-                .setPositiveButton(s[5],(d,j)->task(s[6],()->download(url,tag,digest)))
+                .setPositiveButton(s[5],(d,j)->startDownload(url,tag,digest))
                 .setNegativeButton(android.R.string.cancel,null).show();
         }
         throw new IOException();
     }
-    private Runnable download(String url,String tag,String digest)throws Exception{
+    private Runnable download(String url,String tag,String digest,DownloadProgress progress)throws Exception{
         File dir=new File(host.getCacheDir(),"tube-update");
         dir.mkdirs();
         File apk=new File(dir,"candidate.apk");
         try {
             MessageDigest hash=MessageDigest.getInstance("SHA-256");
             try(OutputStream out=new java.security.DigestOutputStream(new FileOutputStream(apk),hash)){
-                get(url,out,220000000);
+                get(url,out,220000000,progress);
             }
             StringBuilder actual=new StringBuilder("sha256:");
             for(byte b:hash.digest())actual.append(String.format(java.util.Locale.US,"%02x",b&255));

@@ -11,4 +11,5 @@
     <item>تعذر البحث أو التحقق من التحديث</item>
     <item>الإجراء غير متاح</item>
     <item>التحقق عند التشغيل</item>
-</string-array></resources>
+</string-array><string name="mundi_update_retry">إعادة المحاولة</string>
+</resources>
