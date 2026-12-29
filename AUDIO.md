@@ -70,10 +70,9 @@ sin cambiar el perfil guardado. Sigue pendiente medir memoria y CPU en Android
 
 ## Controles rápidos del reproductor
 
-El panel durante el vídeo tiene seis controles. Priorizar diálogos activa
-RNNoise al 85 % si el perfil no tenía un ajuste previo. Volumen automático
-activa el nivelador RMS. Modo nocturno eleva la compresión mínima al 75 %.
-Refuerzo de graves añade 3 dB a la banda grave del DSP. A/B alterna al audio
-original mientras el panel permanece abierto. Perfiles de audio permite
-elegir un perfil, incluido Original. Los parámetros detallados y el modo
-de rendimiento están en la pantalla de Audio de los ajustes generales.
+El panel permite elegir Original, Simple, Ligero, Medio, Medio alto o Alto.
+Simple y Ligero usan el DSP. Medio, Medio alto y Alto aumentan el tratamiento
+con RNNoise cuando el formato y el dispositivo lo permiten. Original deja
+el audio sin efectos. El interruptor Volumen automático es independiente
+y se conserva al cambiar de nivel. Los ajustes detallados siguen en la
+pantalla de Audio de los ajustes generales.

@@ -36,28 +36,8 @@ class TestAudio {
         }
         System.out.println("PASS: 10 bands, -12/0/12 dB within 0.1 dB");
     }
-    static void quickPresets() {
-        ByteBuffer pcm = ByteBuffer.allocate(96000).order(ByteOrder.LITTLE_ENDIAN);
-        int[] settings = new int[26];
-        settings[0] = 1;
-        for (int i = 0; i < 48000; i++) {
-            pcm.putShort((short) (12000 * Math.sin(i * 2 * Math.PI * 80 / 48000)));
-        }
-        ByteBuffer original = process(pcm.flip(), settings, 1, 48000);
-        settings[24] = 1;
-        ByteBuffer night = process(pcm.rewind(), settings, 1, 48000);
-        settings[24] = 0;
-        settings[25] = 1;
-        ByteBuffer bass = process(pcm.rewind(), settings, 1, 48000);
-        int sample = (48000 - 450) * 2;
-        assert Math.abs(night.getShort(sample)) < Math.abs(original.getShort(sample));
-        assert Math.abs(bass.getShort(sample)) > Math.abs(original.getShort(sample));
-        System.out.println("PASS: night compression and bass boost change PCM independently");
-    }
-
     public static void main(String[] args) {
         bands();
-        quickPresets();
         for(int rate:new int[]{44100,48000}) for(int channels:new int[]{1,2}) {
             ByteBuffer in=ByteBuffer.allocate(rate*channels*2).order(ByteOrder.LITTLE_ENDIAN);
             new Random(42).nextBytes(in.array());

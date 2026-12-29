@@ -1,7 +1,7 @@
 # Cambios
 
 ## Preliminar de audio rápido
-Seis controles durante la reproducción. El modo nocturno y el refuerzo de graves se guardan por perfil.
+Seis niveles de procesamiento y un interruptor independiente de volumen automático durante la reproducción.
 
 ## Preliminar de rendimiento en TV
 Modo automático, normal o ligero, reducción temporal de carga de audio por presión crítica de memoria y cancelación de comprobaciones de actualización cuando se abandona Inicio.
