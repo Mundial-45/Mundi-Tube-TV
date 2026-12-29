@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar de continuidad de audio
+Conversión de 44,1 kHz para RNNoise con bloques de 10 ms y conservación de las tramas originales.
+
 ## Preliminar de audio avanzado
 Nivelador LUFS a corto plazo opcional, modo nocturno y refuerzo de graves en ajustes detallados. Pruebas de continuidad PCM al cambiar de procesamiento.
 

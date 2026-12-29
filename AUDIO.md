@@ -95,3 +95,10 @@ RNNoise y drenar bloques parciales. El reloj de ExoPlayer consulta las
 tramas reproducidas por AudioTrack. No se aplica un desplazamiento fijo
 por bloque, ya que el número de tramas retenidas varía. La medición
 de desfase real y la validación a 30, 60 y 120 minutos siguen pendientes.
+
+RNNoise recibe bloques de 480 muestras a 48 kHz. Para pistas de 44,1 kHz
+se convierten bloques de 441 muestras para la inferencia y se vuelven a
+convertir antes de mezclarlos con el PCM original. Cada bloque conserva
+10 ms y el número de tramas del formato de entrada. El máximo de PCM
+retenido es inferior a 20 ms en ambos formatos. El presupuesto de inferencia
+es ahora de 6,5 ms por bloque, incluida la conversión.
