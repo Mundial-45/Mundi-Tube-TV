@@ -87,6 +87,16 @@ public final class SeriesLibrary {
         if (host != null) new SeriesLibrary(host).showSeries();
     }
 
+    public static List<String> names(Context context) {
+        Activity host = activity(context);
+        return host == null ? new ArrayList<>() : new ArrayList<>(new SeriesLibrary(host).groups().keySet());
+    }
+
+    public static void openSeries(Context context, String series) {
+        Activity host = activity(context);
+        if (host != null) new SeriesLibrary(host).showEpisodes(series);
+    }
+
     public static void add(Context context, Video video) {
         Activity host = activity(context);
         if (host != null && video != null && video.videoId != null) {
@@ -111,7 +121,15 @@ public final class SeriesLibrary {
                 .setView(form).setPositiveButton(android.R.string.ok, null)
                 .setNegativeButton(android.R.string.cancel, null).create();
         dialog.show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+        android.widget.Button accept = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        number.setId(android.view.View.generateViewId());
+        accept.setId(android.view.View.generateViewId());
+        number.setNextFocusDownId(accept.getId());
+        accept.setNextFocusUpId(number.getId());
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setNextFocusUpId(number.getId());
+        accept.setFocusableInTouchMode(true);
+        accept.requestFocus();
+        accept.setOnClickListener(view -> {
             String series = name.getText().toString().trim();
             int s = parseNumber(season.getText().toString());
             int n = parseNumber(number.getText().toString());

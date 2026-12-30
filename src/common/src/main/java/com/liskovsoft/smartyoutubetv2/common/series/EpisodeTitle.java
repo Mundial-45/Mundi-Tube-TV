@@ -12,6 +12,12 @@ public final class EpisodeTitle {
     private static final Pattern EPISODE = Pattern.compile(
             "(?iu)\\b(?:episode|episodio|épisode|capítulo|capitulo|bölüm|الحلقة)\\s*[:#.-]?\\s*" + NUM);
 
+    private static final String[] ORDINALS = {
+            "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"};
+    // "الموسم الثاني" style seasons; compound numbers such as "الثاني عشر" are left alone.
+    private static final Pattern ORDINAL_SEASON = Pattern.compile(
+            "(?iu)الموسم\\s+(" + String.join("|", ORDINALS) + "|الاول)(?![\\p{L}])(?!\\s+عشر)");
+
     public final String series;
     public final int season;
     public final int episode;
@@ -29,9 +35,18 @@ public final class EpisodeTitle {
         Matcher episode = EPISODE.matcher(title);
         if (!episode.find()) return null;
         Matcher season = SEASON.matcher(title);
-        boolean hasSeason = season.find();
-        int end = hasSeason ? Math.min(season.start(), episode.start()) : episode.start();
-        return result(title, end, hasSeason ? season.group(1) : "1", episode.group(1));
+        if (season.find()) {
+            return result(title, Math.min(season.start(), episode.start()), season.group(1), episode.group(1));
+        }
+        Matcher ordinal = ORDINAL_SEASON.matcher(title);
+        if (ordinal.find()) {
+            int value = 1;
+            for (int i = 0; i < ORDINALS.length; i++) {
+                if (ORDINALS[i].equals(ordinal.group(1))) value = i + 1;
+            }
+            return result(title, Math.min(ordinal.start(), episode.start()), String.valueOf(value), episode.group(1));
+        }
+        return result(title, episode.start(), "1", episode.group(1));
     }
 
     private static EpisodeTitle result(String title, int end, String season, String episode) {

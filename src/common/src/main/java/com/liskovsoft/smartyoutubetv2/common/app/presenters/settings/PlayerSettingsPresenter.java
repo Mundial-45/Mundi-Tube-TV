@@ -53,10 +53,23 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         return new PlayerSettingsPresenter(context);
     }
 
+    private void appendEqualizerButton(AppDialogPresenter settingsPresenter) {
+        com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager.AudioSettings audio =
+                com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager.audioSettings;
+        if (audio == null) return;
+        Context host = getContext();
+        settingsPresenter.appendSingleButton(com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem.from(
+                host.getString(R.string.mundi_audio_title), option -> {
+                    settingsPresenter.closeDialog();
+                    audio.open(host);
+                }));
+    }
+
     public void show() {
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
         com.liskovsoft.smartyoutubetv2.common.misc.IntroSkip.appendPlayerSettings(getContext(), settingsPresenter);
+        appendEqualizerButton(settingsPresenter);
         appendPlaybackModeCategory(settingsPresenter);
         appendVideoPresetsCategory(settingsPresenter);
         appendPlayerButtonsCategory(settingsPresenter);

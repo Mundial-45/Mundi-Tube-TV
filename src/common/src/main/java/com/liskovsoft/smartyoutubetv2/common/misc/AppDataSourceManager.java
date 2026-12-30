@@ -46,11 +46,7 @@ public class AppDataSourceManager {
 
     public List<SettingsItem> getSettingItems(Context context) {
         List<SettingsItem> settingItems = new ArrayList<>();
-        settingItems.add(new SettingsItem(context.getString(R.string.mundi_series_title),
-                () -> SeriesLibrary.open(context), R.drawable.settings_player));
         if (updates != null) settingItems.add(new SettingsItem(context.getString(R.string.tube_updates), () -> updates.open(context), R.drawable.settings_about));
-        if (audioSettings != null) settingItems.add(new SettingsItem(
-                context.getString(R.string.mundi_audio_title), () -> audioSettings.open(context), R.drawable.settings_player));
         settingItems.add(new SettingsItem(
                 context.getString(R.string.mundi_blacklist_title),
                 () -> ChannelBlacklistSettingsPresenter.instance(context).show(),
@@ -92,6 +88,18 @@ public class AppDataSourceManager {
         }
 
         return settingItems;
+    }
+
+    public List<SettingsItem> getSeriesItems(Context context) {
+        List<SettingsItem> items = new ArrayList<>();
+        for (String name : SeriesLibrary.names(context)) {
+            items.add(new SettingsItem(name, () -> SeriesLibrary.openSeries(context, name), R.drawable.settings_player));
+        }
+        if (items.isEmpty()) {
+            items.add(new SettingsItem(context.getString(R.string.mundi_series_title),
+                    () -> SeriesLibrary.open(context), R.drawable.settings_player));
+        }
+        return items;
     }
 
     public VideoPreset[] getVideoPresets() {

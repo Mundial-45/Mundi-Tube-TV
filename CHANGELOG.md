@@ -1,5 +1,8 @@
 # Cambios
 
+## Series en el menú lateral
+Series pasa de Ajustes al menú lateral. El ecualizador se abre desde Ajustes → Reproductor. Guardar en Series entra con Aceptar seleccionado y reconoce temporadas en árabe como «الموسم الثاني».
+
 ## Preliminar de controles de salto
 Menú Saltos junto a Reproducir, avance manual de 5 segundos, ajuste automático dentro de Reproductor y etiqueta explícita para el instalador.
 

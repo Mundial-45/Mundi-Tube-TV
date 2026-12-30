@@ -59,6 +59,7 @@ import io.reactivex.disposables.Disposable;
 
 public class BrowsePresenter extends BasePresenter<BrowseView> implements SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private static final String TAG = BrowsePresenter.class.getSimpleName();
+    private static final int SERIES_SECTION_ID = 0x4D53; // Mundi "Series" sidebar entry
     @SuppressLint("StaticFieldLeak")
     private static BrowsePresenter sInstance;
     private final List<BrowseSection> mSections;
@@ -252,6 +253,20 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
     }
 
+    private void addSeriesSection() {
+        BrowseSection series = new BrowseSection(SERIES_SECTION_ID, getContext().getString(R.string.mundi_series_title),
+                BrowseSection.TYPE_SETTINGS_GRID, R.drawable.icon_playlist, false);
+        int home = findHomeIndex();
+        mSections.add(home + 1, series);
+    }
+
+    private int findHomeIndex() {
+        for (int i = 0; i < mSections.size(); i++) {
+            if (mSections.get(i).getId() == MediaGroup.TYPE_HOME) return i;
+        }
+        return -1;
+    }
+
     private void initPinnedCallbacks() {
         Collection<Video> pinnedItems = getSidebarService().getPinnedItems();
 
@@ -264,6 +279,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void initSettingsGridMapping() {
         mSettingsGridMapping.put(MediaGroup.TYPE_SETTINGS, () -> mDataSourcePresenter.getSettingItems(getContext()));
+        mSettingsGridMapping.put(SERIES_SECTION_ID, () -> mDataSourcePresenter.getSeriesItems(getContext()));
     }
 
     private void initLocalGridMapping() {
@@ -338,6 +354,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void initPinnedData() {
         initPinnedSections();
+        addSeriesSection();
         initPinnedCallbacks();
         initPasswordSection();
     }
@@ -501,6 +518,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     @Override
     public void onSectionLongPressed(int sectionId) {
+        if (sectionId == SERIES_SECTION_ID) return; // fixed entry, not a user-managed section
         SectionMenuPresenter.instance(getContext()).showMenu(findSectionById(sectionId));
     }
 
