@@ -58,6 +58,8 @@ public final class Video {
     public String reloadPageKey;
     public String bgImageUrl;
     public String cardImageUrl;
+    /** Set on the Series sidebar cards; the name of the series they open. */
+    public String mundiSeries;
     public String altCardImageUrl;
     public String author;
     public String badge;

@@ -43,6 +43,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountCha
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.series.SeriesLibrary;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
@@ -255,7 +256,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void addSeriesSection() {
         BrowseSection series = new BrowseSection(SERIES_SECTION_ID, getContext().getString(R.string.mundi_series_title),
-                BrowseSection.TYPE_SETTINGS_GRID, R.drawable.icon_playlist, false);
+                BrowseSection.TYPE_GRID, R.drawable.icon_playlist, false);
         int home = findHomeIndex();
         mSections.add(home + 1, series);
     }
@@ -279,12 +280,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void initSettingsGridMapping() {
         mSettingsGridMapping.put(MediaGroup.TYPE_SETTINGS, () -> mDataSourcePresenter.getSettingItems(getContext()));
-        mSettingsGridMapping.put(SERIES_SECTION_ID, () -> mDataSourcePresenter.getSeriesItems(getContext()));
     }
 
     private void initLocalGridMapping() {
         mLocalGridMappings.put(MediaGroup.TYPE_PLAYBACK_QUEUE, () -> Playlist.instance().getAllReversed());
         mLocalGridMappings.put(MediaGroup.TYPE_BLOCKED_CHANNELS, this::getBlockedChannels);
+        mLocalGridMappings.put(SERIES_SECTION_ID, () -> SeriesLibrary.cards(getContext()));
     }
 
     private List<Video> getBlockedChannels() {
@@ -452,6 +453,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
+        if (item.mundiSeries != null) {
+            SeriesLibrary.openSeries(getContext(), item.mundiSeries);
+            return;
+        }
+
         // Check that channels new look enabled and we're on the first columnAdd commentMore actions
         if (belongsToChannelUploadsMultiGrid(item)) {
             if (getMainUIData().isUploadsAutoLoadEnabled()) {
@@ -466,7 +472,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     @Override
     public void onVideoItemLongClicked(Video item) {
-        if (getContext() == null) {
+        if (getContext() == null || item.mundiSeries != null) {
             return;
         }
 

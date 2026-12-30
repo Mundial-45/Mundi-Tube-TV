@@ -90,18 +90,6 @@ public class AppDataSourceManager {
         return settingItems;
     }
 
-    public List<SettingsItem> getSeriesItems(Context context) {
-        List<SettingsItem> items = new ArrayList<>();
-        for (String name : SeriesLibrary.names(context)) {
-            items.add(new SettingsItem(name, () -> SeriesLibrary.openSeries(context, name), R.drawable.settings_player));
-        }
-        if (items.isEmpty()) {
-            items.add(new SettingsItem(context.getString(R.string.mundi_series_title),
-                    () -> SeriesLibrary.open(context), R.drawable.settings_player));
-        }
-        return items;
-    }
-
     public VideoPreset[] getVideoPresets() {
         VideoPreset[] presets = {
                 new VideoPreset("144p     30fps    avc", "256,144,30,avc"),

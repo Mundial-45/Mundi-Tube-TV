@@ -14,4 +14,5 @@
     <string name="mundi_series_edit">Modifier cet épisode</string>
     <string name="mundi_series_remove">Supprimer cet épisode ?</string>
     <string name="mundi_series_save_playlist">Enregistrer la playlist dans Séries</string>
+    <string name="mundi_series_count">%1$d épisodes</string>
 </resources>

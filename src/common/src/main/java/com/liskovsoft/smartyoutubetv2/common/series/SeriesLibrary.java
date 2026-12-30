@@ -121,6 +121,26 @@ public final class SeriesLibrary {
         return host == null ? new ArrayList<>() : new ArrayList<>(new SeriesLibrary(host).groups().keySet());
     }
 
+    /** One card per series, using the thumbnail of its first episode. */
+    public static List<Video> cards(Context context) {
+        List<Video> cards = new ArrayList<>();
+        Activity host = activity(context);
+        if (host == null) return cards;
+        for (Map.Entry<String, List<Episode>> entry : new SeriesLibrary(host).groups().entrySet()) {
+            List<Episode> episodes = entry.getValue();
+            if (episodes.isEmpty()) continue;
+            Episode first = episodes.get(0);
+            Video card = new Video();
+            card.title = entry.getKey();
+            card.description = host.getString(R.string.mundi_series_count, episodes.size());
+            card.videoId = first.id;
+            card.cardImageUrl = "https://i.ytimg.com/vi/" + first.id + "/hqdefault.jpg";
+            card.mundiSeries = entry.getKey();
+            cards.add(card);
+        }
+        return cards;
+    }
+
     public static void openSeries(Context context, String series) {
         Activity host = activity(context);
         if (host != null) new SeriesLibrary(host).showEpisodes(series);
