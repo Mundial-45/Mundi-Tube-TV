@@ -166,17 +166,7 @@ public final class SeriesLibrary {
     private void seriesActions(String series, Runnable changed) {
         List<Episode> episodes = groups().get(series);
         if (episodes == null || episodes.isEmpty()) return;
-        String resumeId = store.getString(resumeKey(series), null);
-        Episode target = null;
-        for (Episode item : episodes) {
-            if (item.id.equals(resumeId) && !item.watched) target = item;
-        }
-        if (target == null) {
-            for (Episode item : episodes) {
-                if (!item.watched) { target = item; break; }
-            }
-        }
-        if (target == null) target = episodes.get(0);
+        final Episode target = pickEpisode(episodes, store.getString(resumeKey(series), null));
         String[] actions = {host.getString(R.string.mundi_series_continue), host.getString(R.string.mundi_series_delete_all)};
         new AlertDialog.Builder(host).setTitle(series).setItems(actions, (dialog, choice) -> {
             if (choice == 0) {
@@ -189,6 +179,17 @@ public final class SeriesLibrary {
                         }).setNegativeButton(android.R.string.cancel, null).show();
             }
         }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    /** The episode last opened if it is still unwatched, else the first unwatched one, else the first. */
+    private static Episode pickEpisode(List<Episode> episodes, String resumeId) {
+        for (Episode item : episodes) {
+            if (item.id.equals(resumeId) && !item.watched) return item;
+        }
+        for (Episode item : episodes) {
+            if (!item.watched) return item;
+        }
+        return episodes.get(0);
     }
 
     private void deleteSeries(String series) {
