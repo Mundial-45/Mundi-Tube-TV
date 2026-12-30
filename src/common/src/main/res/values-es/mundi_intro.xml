@@ -1,0 +1,7 @@
+<resources>
+    <string name="mundi_skip_intro">Saltar intro</string>
+    <string name="mundi_skip_end">Saltar al final</string>
+    <string name="mundi_intro_auto">Saltar intro automáticamente</string>
+    <string name="mundi_intro_off">Desactivado</string>
+    <string name="mundi_intro_seconds">Saltar %1$d segundos desde el inicio</string>
+</resources>

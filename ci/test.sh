@@ -22,3 +22,5 @@ javac -d "$tmp" $(find src -name EpisodeTitle.java) ci/TestEpisodeTitle.java
 java -ea -cp "$tmp" TestEpisodeTitle
 javac -d "$tmp" $(find src -name SeriesOrder.java) ci/TestSeriesOrder.java
 java -ea -cp "$tmp" TestSeriesOrder
+javac -d "$tmp" $(find src -name IntroTiming.java) ci/TestIntroTiming.java
+java -ea -cp "$tmp" TestIntroTiming
