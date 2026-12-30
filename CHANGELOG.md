@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar de reproducción continua en Series
+Marcado al finalizar y avance al siguiente episodio pendiente cuando la reproducción empezó desde Series.
+
 ## Preliminar de Series
 Biblioteca local con alta manual, sugerencias multilingües, orden por temporada y episodio y control de vistos.
 

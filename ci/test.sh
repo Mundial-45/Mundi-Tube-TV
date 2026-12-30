@@ -20,3 +20,5 @@ java -ea -Djava.library.path="$tmp" -cp "$tmp" TestSpeech
 java -ea -cp "$tmp" com.google.android.exoplayer2.audio.TestInferenceTiming
 javac -d "$tmp" $(find src -name EpisodeTitle.java) ci/TestEpisodeTitle.java
 java -ea -cp "$tmp" TestEpisodeTitle
+javac -d "$tmp" $(find src -name SeriesOrder.java) ci/TestSeriesOrder.java
+java -ea -cp "$tmp" TestSeriesOrder
