@@ -5,4 +5,6 @@
     <string name="mundi_intro_off">Desactivado</string>
     <string name="mundi_intro_seconds">Saltar %1$d segundos desde el inicio</string>
     <string name="mundi_intro_default">Usar ajuste general</string>
+    <string name="mundi_skip_menu">Saltos</string>
+    <string name="mundi_skip_intro_five">Saltar intro (+5 s)</string>
 </resources>

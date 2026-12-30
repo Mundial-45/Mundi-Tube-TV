@@ -5,4 +5,6 @@
     <string name="mundi_intro_off">متوقف</string>
     <string name="mundi_intro_seconds">تخطي %1$d ثانية من البداية</string>
     <string name="mundi_intro_default">استخدام الإعداد العام</string>
+    <string name="mundi_skip_menu">التخطي</string>
+    <string name="mundi_skip_intro_five">تخطي المقدمة (+٥ ث)</string>
 </resources>

@@ -59,12 +59,12 @@ vistos. La cola de Series termina cuando no quedan episodios posteriores.
 
 ## Saltar intro y final
 
-En los controles del reproductor, **Saltar intro** avanza 30 segundos si
-no has elegido otra duración. **Saltar al final** lleva al final del vídeo
+En los controles del reproductor, abre **Saltos** junto a Reproducir.
+**Saltar intro (+5 s)** avanza cinco segundos y **Saltar al final** lleva al final del vídeo
 y permite que la cola de Series avance si la reproducción empezó desde ella.
 
-En **Ajustes → Saltar intro automáticamente**, puedes elegir 15, 30, 60 o
-90 segundos. Viene desactivado y se aplica al comenzar desde el principio,
+En **Ajustes → Reproductor → Saltar intro automáticamente**, puedes elegir
+5, 15, 30, 60 o 90 segundos. Viene desactivado y se aplica al comenzar desde el principio,
 incluso sin marcas de intro. La reanudación, los directos y los vídeos sin
 duración suficiente conservan su posición habitual. SponsorBlock sigue
 gestionando las marcas de intro y créditos disponibles.
