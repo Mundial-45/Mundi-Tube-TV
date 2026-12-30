@@ -34,6 +34,7 @@ jobs:
           path: android/smarttubetv/build/outputs/apk/ststable/release/*.apk
           if-no-files-found: error
   release:
+    if: ${{ inputs.validated }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
