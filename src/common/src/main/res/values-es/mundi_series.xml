@@ -13,4 +13,5 @@
     <string name="mundi_series_unwatched">Marcar como pendiente</string>
     <string name="mundi_series_edit">Editar episodio</string>
     <string name="mundi_series_remove">¿Quitar episodio?</string>
+    <string name="mundi_series_save_playlist">Guardar playlist en Series</string>
 </resources>

@@ -1,5 +1,8 @@
 # Cambios
 
+## Series: final y playlists
+En cada serie puedes elegir también cuántos segundos saltar al final del episodio, además de la intro. Desde el menú de una playlist, «Guardar playlist en Series» crea una serie con todos sus vídeos.
+
 ## Series en el menú lateral
 Series pasa de Ajustes al menú lateral. El ecualizador se abre desde Ajustes → Reproductor. Guardar en Series entra con Aceptar seleccionado y reconoce temporadas en árabe como «الموسم الثاني».
 

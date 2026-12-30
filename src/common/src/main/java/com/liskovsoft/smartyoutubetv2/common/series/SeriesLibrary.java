@@ -48,6 +48,21 @@ public final class SeriesLibrary {
         return "intro:" + series.trim().toLowerCase(Locale.ROOT);
     }
 
+    private static String outroKey(String series) {
+        return "outro:" + series.trim().toLowerCase(Locale.ROOT);
+    }
+
+    public static int outroSeconds(Context context, String videoId) {
+        if (context == null || videoId == null) return 0;
+        SharedPreferences store = context.getSharedPreferences(STORE, Context.MODE_PRIVATE);
+        try {
+            String series = new JSONObject(store.getString(EPISODE + videoId, "")).getString("series");
+            return Math.max(0, store.getInt(outroKey(series), 0));
+        } catch (JSONException ignored) {
+            return 0;
+        }
+    }
+
     public static int introSeconds(Context context, String videoId) {
         int fallback = IntroSkip.configuredSeconds(context);
         if (context == null || videoId == null) return fallback;
@@ -67,6 +82,18 @@ public final class SeriesLibrary {
                 store.getInt(key, -1), true, seconds -> {
                     SharedPreferences.Editor edit = store.edit();
                     if (seconds < 0) edit.remove(key);
+                    else edit.putInt(key, seconds);
+                    edit.apply();
+                    showEpisodes(series);
+                });
+    }
+
+    private void configureOutro(String series) {
+        String key = outroKey(series);
+        IntroSkip.choose(host, host.getString(R.string.mundi_skip_end) + " · " + series,
+                store.getInt(key, 0), false, true, seconds -> {
+                    SharedPreferences.Editor edit = store.edit();
+                    if (seconds <= 0) edit.remove(key);
                     else edit.putInt(key, seconds);
                     edit.apply();
                     showEpisodes(series);
@@ -142,6 +169,43 @@ public final class SeriesLibrary {
         });
     }
 
+    /** Saves every playable item of a playlist as one series. Numbers follow the playlist order unless the title has them. */
+    public static void addPlaylist(Context context, String suggestedName, List<String[]> items) {
+        Activity host = activity(context);
+        if (host == null || items == null || items.isEmpty()) return;
+        LinearLayout form = new LinearLayout(host);
+        form.setOrientation(LinearLayout.VERTICAL);
+        int inset = Math.round(24 * host.getResources().getDisplayMetrics().density);
+        form.setPadding(inset, 0, inset, 0);
+        EditText name = new SeriesLibrary(host).field(form, R.string.mundi_series_name, false,
+                suggestedName == null ? "" : suggestedName);
+        AlertDialog dialog = new AlertDialog.Builder(host).setTitle(R.string.mundi_series_save)
+                .setView(form).setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null).create();
+        dialog.show();
+        android.widget.Button accept = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        accept.setFocusableInTouchMode(true);
+        accept.requestFocus();
+        accept.setOnClickListener(view -> {
+            String series = name.getText().toString().trim();
+            if (series.isEmpty()) {
+                Toast.makeText(host, R.string.mundi_series_invalid, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            SeriesLibrary library = new SeriesLibrary(host);
+            int number = 1;
+            for (String[] item : items) {
+                EpisodeTitle hint = EpisodeTitle.suggest(item[1]);
+                int season = hint != null ? hint.season : 1;
+                int episode = hint != null ? hint.episode : number;
+                library.write(new Episode(item[0], item[1], series, season, episode, false));
+                number++;
+            }
+            Toast.makeText(host, String.valueOf(items.size()), Toast.LENGTH_SHORT).show();
+            dialog.dismiss();
+        });
+    }
+
     private EditText field(LinearLayout form, int hint, boolean numeric, String value) {
         EditText field = new EditText(host);
         field.setSingleLine(true);
@@ -195,17 +259,19 @@ public final class SeriesLibrary {
             if (!hide || !item.watched) shown.add(item);
         }
         Episode nextEpisode = next;
-        String[] rows = new String[shown.size() + 1];
+        String[] rows = new String[shown.size() + 2];
         rows[0] = host.getString(R.string.mundi_intro_auto);
+        rows[1] = host.getString(R.string.mundi_skip_end);
         for (int i = 0; i < shown.size(); i++) {
             Episode item = shown.get(i);
-            rows[i + 1] = String.format(Locale.ROOT, "%sS%02d E%02d · %s",
+            rows[i + 2] = String.format(Locale.ROOT, "%sS%02d E%02d · %s",
                     item.watched ? "✓ " : "", item.season, item.number, item.title);
         }
         AlertDialog.Builder dialog = new AlertDialog.Builder(host).setTitle(series)
                 .setItems(rows, (view, item) -> {
                     if (item == 0) configureIntro(series);
-                    else showEpisode(shown.get(item - 1));
+                    else if (item == 1) configureOutro(series);
+                    else showEpisode(shown.get(item - 2));
                 })
                 .setNeutralButton(hide ? R.string.mundi_series_show : R.string.mundi_series_hide, (view, which) -> {
                     store.edit().putBoolean(HIDE_WATCHED, !hide).apply();

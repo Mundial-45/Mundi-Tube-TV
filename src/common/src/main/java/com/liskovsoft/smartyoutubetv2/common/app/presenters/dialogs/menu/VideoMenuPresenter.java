@@ -5,6 +5,7 @@ import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.data.FeedbackReasons.FeedbackItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -40,6 +41,7 @@ import io.reactivex.disposables.Disposable;
 import com.liskovsoft.smartyoutubetv2.common.series.SeriesLibrary;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -185,6 +187,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         appendReturnToBackgroundVideoButton();
         appendSeriesButton();
+        appendSeriesFromPlaylistButton();
 
         for (Long menuItem : MainUIData.instance(getContext()).getMenuItemsOrdered()) {
             MenuAction menuAction = mMenuMapping.get(menuItem);
@@ -207,6 +210,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         appendReturnToBackgroundVideoButton();
         appendSeriesButton();
+        appendSeriesFromPlaylistButton();
 
         for (Long menuItem : MainUIData.instance(getContext()).getMenuItemsOrdered()) {
             MenuAction menuAction = mMenuMapping.get(menuItem);
@@ -229,6 +233,30 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                     Context context = getContext();
                     mDialogPresenter.closeDialog();
                     SeriesLibrary.add(context, video);
+                }));
+    }
+
+    private void appendSeriesFromPlaylistButton() {
+        Video video = mVideo;
+        if (video == null || video.videoId == null || !video.hasPlaylist() || video.isLive) return;
+        mDialogPresenter.appendSingleButton(UiOptionItem.from(
+                getContext().getString(R.string.mundi_series_save_playlist), option -> {
+                    Context context = getContext();
+                    mDialogPresenter.closeDialog();
+                    ChannelUploadsPresenter.instance(context).obtainUploadsObservable(video)
+                            .subscribe(group -> {
+                                List<String[]> items = new ArrayList<>();
+                                if (group != null && group.getMediaItems() != null) {
+                                    for (MediaItem item : group.getMediaItems()) {
+                                        Video entry = Video.from(item);
+                                        if (entry != null && entry.videoId != null) {
+                                            items.add(new String[]{entry.videoId, entry.getTitle()});
+                                        }
+                                    }
+                                }
+                                String name = group != null && group.getTitle() != null ? group.getTitle() : video.getTitle();
+                                SeriesLibrary.addPlaylist(context, name, items);
+                            }, error -> Log.e(TAG, "Can't load playlist for series: %s", error.getMessage()));
                 }));
     }
 

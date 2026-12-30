@@ -7,4 +7,5 @@
     <string name="mundi_intro_default">Utiliser le réglage général</string>
     <string name="mundi_skip_menu">Passer</string>
     <string name="mundi_skip_intro_five">Passer l’intro (+5 s)</string>
+    <string name="mundi_outro_seconds">Passer les %1$d dernières secondes</string>
 </resources>

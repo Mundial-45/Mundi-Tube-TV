@@ -7,4 +7,5 @@
     <string name="mundi_intro_default">Use general setting</string>
     <string name="mundi_skip_menu">Skip</string>
     <string name="mundi_skip_intro_five">Skip intro (+5 s)</string>
+    <string name="mundi_outro_seconds">Skip the last %1$d seconds</string>
 </resources>

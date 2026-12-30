@@ -35,6 +35,11 @@ public final class IntroSkip {
         presenter.appendRadioCategory(context.getString(R.string.mundi_intro_auto), options);
     }
 
+    private static String endLabel(Context context, int seconds) {
+        return seconds == 0 ? context.getString(R.string.mundi_intro_off)
+                : context.getString(R.string.mundi_outro_seconds, seconds);
+    }
+
     private static String optionLabel(Context context, int seconds) {
         return seconds == 0 ? context.getString(R.string.mundi_intro_off)
                 : context.getString(R.string.mundi_intro_seconds, seconds);
@@ -42,13 +47,18 @@ public final class IntroSkip {
 
     public static void choose(Activity host, String title, int selected, boolean allowDefault,
                               java.util.function.IntConsumer listener) {
+        choose(host, title, selected, allowDefault, false, listener);
+    }
+
+    public static void choose(Activity host, String title, int selected, boolean allowDefault, boolean end,
+                              java.util.function.IntConsumer listener) {
         int offset = allowDefault ? 1 : 0;
         String[] labels = new String[OPTIONS.length + offset];
         if (allowDefault) labels[0] = host.getString(R.string.mundi_intro_default);
         int checked = 0;
         for (int index = 0; index < OPTIONS.length; index++) {
             int seconds = OPTIONS[index];
-            labels[index + offset] = optionLabel(host, seconds);
+            labels[index + offset] = end ? endLabel(host, seconds) : optionLabel(host, seconds);
             if (selected == seconds) checked = index + offset;
         }
         new AlertDialog.Builder(host).setTitle(title)

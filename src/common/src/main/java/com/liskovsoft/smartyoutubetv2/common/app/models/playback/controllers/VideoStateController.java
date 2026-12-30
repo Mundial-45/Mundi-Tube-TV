@@ -168,6 +168,20 @@ public class VideoStateController extends BasePlayerController {
         }
 
         checkSleepTimer();
+        checkOutro();
+    }
+
+    private String mOutroHandledId;
+
+    private void checkOutro() {
+        Video item = getVideo();
+        if (item == null || item.videoId == null || getPlayer() == null || item.videoId.equals(mOutroHandledId)) return;
+        long target = IntroTiming.automaticOutroTarget(SeriesLibrary.outroSeconds(getContext(), item.videoId),
+                getPlayer().getPositionMs(), getPlayer().getDurationMs(), item.isLive || item.isUpcoming);
+        if (target >= 0) {
+            mOutroHandledId = item.videoId;
+            getPlayer().setPositionMs(target);
+        }
     }
 
     private void checkSleepTimer() {

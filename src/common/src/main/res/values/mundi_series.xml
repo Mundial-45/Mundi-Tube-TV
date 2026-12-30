@@ -13,4 +13,5 @@
     <string name="mundi_series_unwatched">Mark as unwatched</string>
     <string name="mundi_series_edit">Edit episode</string>
     <string name="mundi_series_remove">Remove episode?</string>
+    <string name="mundi_series_save_playlist">Save playlist to Series</string>
 </resources>
