@@ -39,3 +39,15 @@ Cuando asocias Personalizado a un vídeo, canal, tipo o toda la aplicación, se 
 - Durante un vídeo abre Audio y elige Diálogos claros. Pulsa **+ Ecualizador de 10 bandas** y ajusta cada frecuencia con izquierda y derecha. Guarda un perfil por nombre para recuperarlo. **Poner bandas a cero** conserva los demás ajustes.
 - Si el diálogo suena áspero baja 4 kHz. Si se pierde con los graves prueba −2 dB en 250 Hz antes de subir la ganancia. Si el canal de voz está a un lado, reduce la atenuación lateral a cero.
 - El diagnóstico de Audio muestra memoria total, procesadores disponibles y estado del modo ligero. Con memoria limitada se reducen las cachés de Glide y se retrasa el aviso de actualización. No cambia la resolución del vídeo.
+
+## Series
+
+Mantén pulsado **OK** en un vídeo y elige **Guardar en Series**. Confirma el
+nombre de la serie, la temporada y el episodio. Si el título contiene
+un patrón reconocible como S02E03 o Temporada 2, Episodio 3, la app propone
+los campos. También puedes escribirlos y corregirlos manualmente.
+
+Abre **Ajustes → Series** para ver los episodios ordenados por temporada y
+número. Puedes reproducirlos, editar su agrupación, marcarlos como vistos
+u ocultar los vistos. **Continuar viendo** abre el primer episodio sin
+marcar de la serie. La biblioteca queda guardada en el dispositivo.

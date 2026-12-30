@@ -37,6 +37,8 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 
+import com.liskovsoft.smartyoutubetv2.common.series.SeriesLibrary;
+
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.List;
@@ -182,6 +184,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         }
 
         appendReturnToBackgroundVideoButton();
+        appendSeriesButton();
 
         for (Long menuItem : MainUIData.instance(getContext()).getMenuItemsOrdered()) {
             MenuAction menuAction = mMenuMapping.get(menuItem);
@@ -203,6 +206,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         }
 
         appendReturnToBackgroundVideoButton();
+        appendSeriesButton();
 
         for (Long menuItem : MainUIData.instance(getContext()).getMenuItemsOrdered()) {
             MenuAction menuAction = mMenuMapping.get(menuItem);
@@ -215,6 +219,17 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             String title = mVideo != null ? mVideo.getTitle() : null;
             mDialogPresenter.showDialog(title);
         }
+    }
+
+    private void appendSeriesButton() {
+        Video video = mVideo;
+        if (video == null || video.videoId == null || video.isLive || video.isShorts) return;
+        mDialogPresenter.appendSingleButton(UiOptionItem.from(
+                getContext().getString(R.string.mundi_series_save), option -> {
+                    Context context = getContext();
+                    mDialogPresenter.closeDialog();
+                    SeriesLibrary.add(context, video);
+                }));
     }
 
     private void appendAddToWatchLaterButton() {

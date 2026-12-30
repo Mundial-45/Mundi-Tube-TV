@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar de Series
+Biblioteca local con alta manual, sugerencias multilingües, orden por temporada y episodio y control de vistos.
+
 ## Preliminar del actualizador
 Progreso y cancelación de descarga, reintento tras fallos y descarte de APK incompletos.
 

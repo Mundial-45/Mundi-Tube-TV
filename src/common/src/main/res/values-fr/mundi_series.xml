@@ -1,0 +1,16 @@
+<resources>
+    <string name="mundi_series_title">Séries</string>
+    <string name="mundi_series_name">Nom de la série</string>
+    <string name="mundi_series_season">Saison</string>
+    <string name="mundi_series_episode">Épisode</string>
+    <string name="mundi_series_save">Enregistrer dans Séries</string>
+    <string name="mundi_series_invalid">Saisissez un nom et des numéros valides</string>
+    <string name="mundi_series_empty">Faites un appui long sur une vidéo puis choisissez Enregistrer dans Séries.</string>
+    <string name="mundi_series_continue">Continuer</string>
+    <string name="mundi_series_show">Afficher les épisodes vus</string>
+    <string name="mundi_series_hide">Masquer les épisodes vus</string>
+    <string name="mundi_series_watched">Marquer comme vu</string>
+    <string name="mundi_series_unwatched">Marquer comme non vu</string>
+    <string name="mundi_series_edit">Modifier cet épisode</string>
+    <string name="mundi_series_remove">Supprimer cet épisode ?</string>
+</resources>
