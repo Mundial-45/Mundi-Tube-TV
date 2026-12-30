@@ -1,6 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
-import com.liskovsoft.smartyoutubetv2.common.misc.IntroSkip;
+import com.liskovsoft.smartyoutubetv2.common.series.SeriesLibrary;
 import com.liskovsoft.smartyoutubetv2.common.misc.IntroTiming;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -234,7 +234,7 @@ public class VideoStateController extends BasePlayerController {
         if (item != null && item != mIntroHandledVideo && getPlayer() != null
                 && getPlayer().getDurationMs() > 0) {
             mIntroHandledVideo = item;
-            long target = IntroTiming.automaticTarget(IntroSkip.configuredSeconds(getContext()),
+            long target = IntroTiming.automaticTarget(SeriesLibrary.introSeconds(getContext(), item.videoId),
                     getPlayer().getPositionMs(), getPlayer().getDurationMs(),
                     item.isLive || item.isUpcoming);
             if (target >= 0) getPlayer().setPositionMs(target);

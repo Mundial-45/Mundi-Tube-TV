@@ -14,6 +14,8 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 
+import com.liskovsoft.smartyoutubetv2.common.misc.IntroSkip;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -25,6 +27,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public final class SeriesLibrary {
+    private static final String STORE = "mundi_series_v1";
     private static final String EPISODE = "episode:";
     private static final String HIDE_WATCHED = "hide_watched";
     private static final Comparator<Episode> ORDER = Comparator
@@ -38,7 +41,36 @@ public final class SeriesLibrary {
 
     private SeriesLibrary(Activity host) {
         this.host = host;
-        store = host.getSharedPreferences("mundi_series_v1", Context.MODE_PRIVATE);
+        store = host.getSharedPreferences(STORE, Context.MODE_PRIVATE);
+    }
+
+    private static String introKey(String series) {
+        return "intro:" + series.trim().toLowerCase(Locale.ROOT);
+    }
+
+    public static int introSeconds(Context context, String videoId) {
+        int fallback = IntroSkip.configuredSeconds(context);
+        if (context == null || videoId == null) return fallback;
+        SharedPreferences store = context.getSharedPreferences(STORE, Context.MODE_PRIVATE);
+        try {
+            String series = new JSONObject(store.getString(EPISODE + videoId, "")).getString("series");
+            int override = store.getInt(introKey(series), -1);
+            return override >= 0 ? override : fallback;
+        } catch (JSONException ignored) {
+            return fallback;
+        }
+    }
+
+    private void configureIntro(String series) {
+        String key = introKey(series);
+        IntroSkip.choose(host, host.getString(R.string.mundi_intro_auto) + " · " + series,
+                store.getInt(key, -1), true, seconds -> {
+                    SharedPreferences.Editor edit = store.edit();
+                    if (seconds < 0) edit.remove(key);
+                    else edit.putInt(key, seconds);
+                    edit.apply();
+                    showEpisodes(series);
+                });
     }
 
     private static Activity activity(Context context) {
@@ -145,14 +177,18 @@ public final class SeriesLibrary {
             if (!hide || !item.watched) shown.add(item);
         }
         Episode nextEpisode = next;
-        String[] rows = new String[shown.size()];
-        for (int i = 0; i < rows.length; i++) {
+        String[] rows = new String[shown.size() + 1];
+        rows[0] = host.getString(R.string.mundi_intro_auto);
+        for (int i = 0; i < shown.size(); i++) {
             Episode item = shown.get(i);
-            rows[i] = String.format(Locale.ROOT, "%sS%02d E%02d · %s",
+            rows[i + 1] = String.format(Locale.ROOT, "%sS%02d E%02d · %s",
                     item.watched ? "✓ " : "", item.season, item.number, item.title);
         }
         AlertDialog.Builder dialog = new AlertDialog.Builder(host).setTitle(series)
-                .setItems(rows, (view, item) -> showEpisode(shown.get(item)))
+                .setItems(rows, (view, item) -> {
+                    if (item == 0) configureIntro(series);
+                    else showEpisode(shown.get(item - 1));
+                })
                 .setNeutralButton(hide ? R.string.mundi_series_show : R.string.mundi_series_hide, (view, which) -> {
                     store.edit().putBoolean(HIDE_WATCHED, !hide).apply();
                     showEpisodes(series);

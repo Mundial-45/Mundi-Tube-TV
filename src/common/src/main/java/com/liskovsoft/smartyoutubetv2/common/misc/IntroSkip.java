@@ -30,19 +30,26 @@ public final class IntroSkip {
         Activity host = (Activity) context;
         if (host.isFinishing() || host.isDestroyed()) return;
         SharedPreferences preferences = host.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
-        int selected = configuredSeconds(host);
-        String[] labels = new String[OPTIONS.length];
+        choose(host, host.getString(R.string.mundi_intro_auto), configuredSeconds(host), false,
+                seconds -> preferences.edit().putInt(SECONDS, seconds).apply());
+    }
+
+    public static void choose(Activity host, String title, int selected, boolean allowDefault,
+                              java.util.function.IntConsumer listener) {
+        int offset = allowDefault ? 1 : 0;
+        String[] labels = new String[OPTIONS.length + offset];
+        if (allowDefault) labels[0] = host.getString(R.string.mundi_intro_default);
         int checked = 0;
         for (int index = 0; index < OPTIONS.length; index++) {
             int seconds = OPTIONS[index];
-            labels[index] = seconds == 0 ? host.getString(R.string.mundi_intro_off)
+            labels[index + offset] = seconds == 0 ? host.getString(R.string.mundi_intro_off)
                     : host.getString(R.string.mundi_intro_seconds, seconds);
-            if (selected == seconds) checked = index;
+            if (selected == seconds) checked = index + offset;
         }
-        new AlertDialog.Builder(host).setTitle(R.string.mundi_intro_auto)
+        new AlertDialog.Builder(host).setTitle(title)
                 .setSingleChoiceItems(labels, checked, (dialog, index) -> {
-                    preferences.edit().putInt(SECONDS, OPTIONS[index]).apply();
                     dialog.dismiss();
+                    listener.accept(index < offset ? -1 : OPTIONS[index - offset]);
                 })
                 .setNegativeButton(android.R.string.cancel, null).show();
     }

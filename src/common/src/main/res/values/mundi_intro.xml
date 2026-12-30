@@ -4,4 +4,5 @@
     <string name="mundi_intro_auto">Automatic intro skip</string>
     <string name="mundi_intro_off">Off</string>
     <string name="mundi_intro_seconds">Skip %1$d seconds from the start</string>
+    <string name="mundi_intro_default">Use general setting</string>
 </resources>

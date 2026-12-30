@@ -4,4 +4,5 @@
     <string name="mundi_intro_auto">Saltar intro automáticamente</string>
     <string name="mundi_intro_off">Desactivado</string>
     <string name="mundi_intro_seconds">Saltar %1$d segundos desde el inicio</string>
+    <string name="mundi_intro_default">Usar ajuste general</string>
 </resources>

@@ -68,3 +68,7 @@ En **Ajustes → Saltar intro automáticamente**, puedes elegir 15, 30, 60 o
 incluso sin marcas de intro. La reanudación, los directos y los vídeos sin
 duración suficiente conservan su posición habitual. SponsorBlock sigue
 gestionando las marcas de intro y créditos disponibles.
+
+En **Ajustes → Series → [serie] → Saltar intro automáticamente**, guarda
+una duración para todos los episodios registrados de esa serie. Puedes
+desactivarla solo para esa serie o volver a usar el ajuste general.
