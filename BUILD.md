@@ -13,7 +13,7 @@ Android Studio debe abrir la carpeta android generada. Selecciona Gradle JDK 17,
 
 ## Identidad de firma
 
-El flujo de firma de Tube TV admite el mismo PKCS#12 de IPTV. Para usarlo desde Actions se necesitan ANDROID_KEYSTORE_BASE64 y ANDROID_STORE_PASS en los secretos del destino. Si cambian los valores por defecto configura ANDROID_KEY_ALIAS (mundi) y ANDROID_KEY_PASS (por defecto ANDROID_STORE_PASS). Solo el propietario debe trasladarlos desde el almacén original. GitHub impide recuperar el contenido de secretos guardados. No subas el almacén, valores, capturas ni archivos de propiedades. Conserva la copia privada original.
+El flujo de firma de Tube TV admite el mismo PKCS#12 de IPTV. Para usarlo desde Actions se necesitan ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASSWORD en los secretos del destino. Si cambian los valores por defecto configura ANDROID_KEY_ALIAS (mundi) y ANDROID_KEY_PASSWORD (por defecto ANDROID_KEYSTORE_PASSWORD). Solo el propietario debe trasladarlos desde el almacén original. GitHub impide recuperar el contenido de secretos guardados. No subas el almacén, valores, capturas ni archivos de propiedades. Conserva la copia privada original.
 
 La huella en ci/signing.sha256 procede de [la referencia de IPTV](https://github.com/Mundial-45/Mundi-IPTV-Player/blob/main/ci/signing.sha256). Comprueba de forma independiente el APK de IPTV con apksigner verify --print-certs. La huella del certificado y la suma del archivo son distintas. No actualices la referencia para hacer pasar un fallo.
 
