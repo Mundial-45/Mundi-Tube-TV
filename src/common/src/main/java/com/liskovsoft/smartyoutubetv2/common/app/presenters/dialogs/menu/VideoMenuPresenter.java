@@ -6,6 +6,7 @@ import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.data.FeedbackReasons.FeedbackItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -236,6 +237,26 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 }));
     }
 
+    /** Walks every page of a playlist (the first page is only part of it) and then calls done with all items. */
+    private void collectPlaylistPages(MediaGroup group, List<String[]> items, int page, java.util.function.Consumer<List<String[]>> done) {
+        List<MediaItem> media = group != null ? group.getMediaItems() : null;
+        if (media != null) {
+            for (MediaItem item : media) {
+                Video entry = Video.from(item);
+                if (entry != null && entry.videoId != null) {
+                    items.add(new String[]{entry.videoId, entry.getTitle()});
+                }
+            }
+        }
+        if (media == null || media.isEmpty() || page >= 100) {
+            done.accept(items);
+            return;
+        }
+        getContentService().continueGroupObserve(group)
+                .subscribe(next -> collectPlaylistPages(next, items, page + 1, done),
+                        error -> done.accept(items));
+    }
+
     private void appendSeriesFromPlaylistButton() {
         Video video = mVideo;
         if (video == null || video.videoId == null || !video.hasPlaylist() || video.isLive) return;
@@ -245,17 +266,9 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                     mDialogPresenter.closeDialog();
                     ChannelUploadsPresenter.instance(context).obtainUploadsObservable(video)
                             .subscribe(group -> {
-                                List<String[]> items = new ArrayList<>();
-                                if (group != null && group.getMediaItems() != null) {
-                                    for (MediaItem item : group.getMediaItems()) {
-                                        Video entry = Video.from(item);
-                                        if (entry != null && entry.videoId != null) {
-                                            items.add(new String[]{entry.videoId, entry.getTitle()});
-                                        }
-                                    }
-                                }
                                 String name = group != null && group.getTitle() != null ? group.getTitle() : video.getTitle();
-                                SeriesLibrary.addPlaylist(context, name, items);
+                                collectPlaylistPages(group, new ArrayList<>(), 0,
+                                        items -> SeriesLibrary.addPlaylist(context, name, items));
                             }, error -> Log.e(TAG, "Can't load playlist for series: %s", error.getMessage()));
                 }));
     }
