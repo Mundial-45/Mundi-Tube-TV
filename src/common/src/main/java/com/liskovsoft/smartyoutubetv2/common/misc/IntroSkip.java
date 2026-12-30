@@ -3,15 +3,17 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.ContextWrapper;
 import android.content.SharedPreferences;
 
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 
 public final class IntroSkip {
     private static final String PREFERENCES = "mundi_intro";
     private static final String SECONDS = "auto_seconds";
-    private static final int[] OPTIONS = {0, 15, 30, 60, 90};
+    private static final int[] OPTIONS = {0, 5, 15, 30, 60, 90};
 
     private IntroSkip() {}
 
@@ -22,16 +24,20 @@ public final class IntroSkip {
         return 0;
     }
 
-    public static void open(Context context) {
-        while (context instanceof ContextWrapper && !(context instanceof Activity)) {
-            context = ((ContextWrapper) context).getBaseContext();
+    public static void appendPlayerSettings(Context context, AppDialogPresenter presenter) {
+        SharedPreferences preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
+        int selected = configuredSeconds(context);
+        java.util.List<OptionItem> options = new java.util.ArrayList<>();
+        for (int seconds : OPTIONS) {
+            options.add(UiOptionItem.from(optionLabel(context, seconds),
+                    option -> preferences.edit().putInt(SECONDS, seconds).apply(), selected == seconds));
         }
-        if (!(context instanceof Activity)) return;
-        Activity host = (Activity) context;
-        if (host.isFinishing() || host.isDestroyed()) return;
-        SharedPreferences preferences = host.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
-        choose(host, host.getString(R.string.mundi_intro_auto), configuredSeconds(host), false,
-                seconds -> preferences.edit().putInt(SECONDS, seconds).apply());
+        presenter.appendRadioCategory(context.getString(R.string.mundi_intro_auto), options);
+    }
+
+    private static String optionLabel(Context context, int seconds) {
+        return seconds == 0 ? context.getString(R.string.mundi_intro_off)
+                : context.getString(R.string.mundi_intro_seconds, seconds);
     }
 
     public static void choose(Activity host, String title, int selected, boolean allowDefault,
@@ -42,8 +48,7 @@ public final class IntroSkip {
         int checked = 0;
         for (int index = 0; index < OPTIONS.length; index++) {
             int seconds = OPTIONS[index];
-            labels[index + offset] = seconds == 0 ? host.getString(R.string.mundi_intro_off)
-                    : host.getString(R.string.mundi_intro_seconds, seconds);
+            labels[index + offset] = optionLabel(host, seconds);
             if (selected == seconds) checked = index + offset;
         }
         new AlertDialog.Builder(host).setTitle(title)

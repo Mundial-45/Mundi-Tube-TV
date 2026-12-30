@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar de controles de salto
+Menú Saltos junto a Reproducir, avance manual de 5 segundos, ajuste automático dentro de Reproductor y etiqueta explícita para el instalador.
+
 ## Preliminar de intro por serie
 Duración propia por serie, con opción para desactivar el salto o heredar el ajuste general.
 

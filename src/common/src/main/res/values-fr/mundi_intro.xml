@@ -5,4 +5,6 @@
     <string name="mundi_intro_off">Désactivé</string>
     <string name="mundi_intro_seconds">Passer %1$d secondes au début</string>
     <string name="mundi_intro_default">Utiliser le réglage général</string>
+    <string name="mundi_skip_menu">Passer</string>
+    <string name="mundi_skip_intro_five">Passer l’intro (+5 s)</string>
 </resources>
