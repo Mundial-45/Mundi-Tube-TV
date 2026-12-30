@@ -400,7 +400,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
                     if (!isPlaying()) play();
                     getPlayerAdapter().seekTo(duration);
                 } else {
-                    int seconds = com.liskovsoft.smartyoutubetv2.common.misc.IntroSkip.configuredSeconds(getContext());
+                    int seconds = com.liskovsoft.smartyoutubetv2.common.series.SeriesLibrary.introSeconds(getContext(), video.videoId);
                     long step = 1000L * (seconds > 0 ? seconds : 30);
                     getPlayerAdapter().seekTo(Math.min(duration - 1, Math.max(0, getCurrentPosition()) + step));
                 }

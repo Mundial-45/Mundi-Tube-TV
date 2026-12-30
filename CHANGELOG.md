@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar de intro por serie
+Duración propia por serie, con opción para desactivar el salto o heredar el ajuste general.
+
 ## Preliminar de saltos y Series
 Saltos manuales de intro y final con el mando, salto automático configurable al empezar y cierre de las sugerencias entre episodios.
 
