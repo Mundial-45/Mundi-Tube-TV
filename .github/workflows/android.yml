@@ -34,7 +34,6 @@ jobs:
           path: android/smarttubetv/build/outputs/apk/ststable/release/*.apk
           if-no-files-found: error
   release:
-    if: ${{ false }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -58,7 +57,28 @@ jobs:
           name: verified
           path: dist/
           retention-days: 7
-      - run: gh release create "v0.1.$MUNDI_CODE" --prerelease --latest=false --target "30d6f4dc76563f826f083a08cfd9bd5b170fc745" --notes "Menú lateral sin desplazamiento y cuentas fijadas abajo." dist/*.apk dist/SHA256SUMS dist/update.json
+      - name: Choose release type
+        id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Four preliminary releases, then the fifth is published as the latest stable release.
+          gh release list --limit 100 --json isPrerelease --jq '.[].isPrerelease' > flags.txt
+          streak=0
+          while read -r flag; do
+            if [ "$flag" = "true" ]; then streak=$((streak + 1)); else break; fi
+          done < flags.txt
+          if [ $((streak + 1)) -ge 5 ]; then echo "kind=stable" >> "$GITHUB_OUTPUT"; else echo "kind=preview" >> "$GITHUB_OUTPUT"; fi
+      - name: Publish preliminary release
+        if: ${{ inputs.validated && steps.mode.outputs.kind == 'preview' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v0.1.$MUNDI_CODE" --prerelease --latest=false --target "$GITHUB_SHA" --notes "MundiTube · 0.1.$MUNDI_CODE preliminar" dist/*.apk dist/SHA256SUMS dist/update.json
+      - name: Publish latest release
+        if: ${{ inputs.validated && steps.mode.outputs.kind == 'stable' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v0.1.$MUNDI_CODE" --latest --target "$GITHUB_SHA" --notes "MundiTube · 0.1.$MUNDI_CODE" dist/*.apk dist/SHA256SUMS dist/update.json
         if: inputs.validated
         env:
           GH_TOKEN: ${{ github.token }}
