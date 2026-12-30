@@ -248,10 +248,8 @@ public class BlockedChannelData implements ProfileChangeListener {
     }
 
     private void refreshVisibleSurfaces() {
-        try {
-            BrowsePresenter.instance(mContext).updateSections();
-        } catch (Throwable ignored) {
-        }
+        // Don't rebuild the sidebar here: that reloads the current section (Home) on every block.
+        // The blocked video is already removed from the visible grid by the menu action.
         try {
             SearchPresenter.instance(mContext).refreshVisibleResults();
         } catch (Throwable ignored) {

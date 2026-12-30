@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.ChannelBlacklistSettingsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import android.content.Context;
 import com.liskovsoft.appupdatechecker2.AppUpdateChecker;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
@@ -47,6 +49,7 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
         appendUpdateChangelogButton(settingsPresenter);
 
         appendInstallBridge(settingsPresenter);
+        appendMundiEntries(getContext(), settingsPresenter);
 
         if (!Helpers.equalsAny(country, "RU", "UA")) {
             appendDonation(settingsPresenter);
@@ -55,6 +58,22 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.showDialog(mainTitle);
+    }
+
+    /** Blacklist and updates live in About, next to the version information. */
+    static void appendMundiEntries(android.content.Context context, AppDialogPresenter settingsPresenter) {
+        settingsPresenter.appendSingleButton(UiOptionItem.from(context.getString(R.string.mundi_blacklist_title),
+                option -> {
+                    settingsPresenter.closeDialog();
+                    ChannelBlacklistSettingsPresenter.instance(context).show();
+                }));
+        if (AppDataSourceManager.updates != null) {
+            settingsPresenter.appendSingleButton(UiOptionItem.from(context.getString(R.string.tube_updates),
+                    option -> {
+                        settingsPresenter.closeDialog();
+                        AppDataSourceManager.updates.open(context);
+                    }));
+        }
     }
 
     private void appendAutoUpdateSwitch(AppDialogPresenter settingsPresenter) {
