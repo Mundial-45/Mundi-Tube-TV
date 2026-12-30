@@ -1,0 +1,227 @@
+package com.liskovsoft.smartyoutubetv2.common.series;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.SharedPreferences;
+import android.text.InputType;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+
+public final class SeriesLibrary {
+    private static final String EPISODE = "episode:";
+    private static final String HIDE_WATCHED = "hide_watched";
+    private static final Comparator<Episode> ORDER = Comparator
+            .comparingInt((Episode episode) -> episode.season)
+            .thenComparingInt(episode -> episode.number)
+            .thenComparing(episode -> episode.title)
+            .thenComparing(episode -> episode.id);
+
+    private final Activity host;
+    private final SharedPreferences store;
+
+    private SeriesLibrary(Activity host) {
+        this.host = host;
+        store = host.getSharedPreferences("mundi_series_v1", Context.MODE_PRIVATE);
+    }
+
+    private static Activity activity(Context context) {
+        while (context instanceof ContextWrapper && !(context instanceof Activity)) {
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        if (!(context instanceof Activity)) return null;
+        Activity host = (Activity) context;
+        return host.isFinishing() || host.isDestroyed() ? null : host;
+    }
+
+    public static void open(Context context) {
+        Activity host = activity(context);
+        if (host != null) new SeriesLibrary(host).showSeries();
+    }
+
+    public static void add(Context context, Video video) {
+        Activity host = activity(context);
+        if (host != null && video != null && video.videoId != null) {
+            new SeriesLibrary(host).edit(video.videoId, video.getTitle());
+        }
+    }
+
+    private void edit(String id, String title) {
+        Episode existing = read(id, store.getString(EPISODE + id, ""));
+        EpisodeTitle hint = EpisodeTitle.suggest(title);
+        LinearLayout form = new LinearLayout(host);
+        form.setOrientation(LinearLayout.VERTICAL);
+        int inset = Math.round(24 * host.getResources().getDisplayMetrics().density);
+        form.setPadding(inset, 0, inset, 0);
+        EditText name = field(form, R.string.mundi_series_name, false,
+                existing != null ? existing.series : hint != null ? hint.series : "");
+        EditText season = field(form, R.string.mundi_series_season, true,
+                String.valueOf(existing != null ? existing.season : hint != null ? hint.season : 1));
+        EditText number = field(form, R.string.mundi_series_episode, true,
+                existing != null ? String.valueOf(existing.number) : hint != null ? String.valueOf(hint.episode) : "");
+        AlertDialog dialog = new AlertDialog.Builder(host).setTitle(R.string.mundi_series_save)
+                .setView(form).setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null).create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+            String series = name.getText().toString().trim();
+            int s = parseNumber(season.getText().toString());
+            int n = parseNumber(number.getText().toString());
+            if (series.isEmpty() || s < 0 || n < 0) {
+                Toast.makeText(host, R.string.mundi_series_invalid, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            write(new Episode(id, title == null ? id : title, series, s, n, existing != null && existing.watched));
+            dialog.dismiss();
+        });
+    }
+
+    private EditText field(LinearLayout form, int hint, boolean numeric, String value) {
+        EditText field = new EditText(host);
+        field.setSingleLine(true);
+        field.setHint(hint);
+        field.setInputType(numeric ? InputType.TYPE_CLASS_NUMBER : InputType.TYPE_CLASS_TEXT);
+        field.setText(value);
+        form.addView(field);
+        return field;
+    }
+
+    private static int parseNumber(String text) {
+        try {
+            int value = Integer.parseInt(text.trim());
+            return value >= 0 && value <= 9999 ? value : -1;
+        } catch (NumberFormatException ignored) {
+            return -1;
+        }
+    }
+
+    private Map<String, List<Episode>> groups() {
+        Map<String, List<Episode>> groups = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (Map.Entry<String, ?> entry : store.getAll().entrySet()) {
+            if (!entry.getKey().startsWith(EPISODE) || !(entry.getValue() instanceof String)) continue;
+            Episode episode = read(entry.getKey().substring(EPISODE.length()), (String) entry.getValue());
+            if (episode != null) groups.computeIfAbsent(episode.series, key -> new ArrayList<>()).add(episode);
+        }
+        groups.values().forEach(items -> items.sort(ORDER));
+        return groups;
+    }
+
+    private void showSeries() {
+        Map<String, List<Episode>> groups = groups();
+        AlertDialog.Builder dialog = new AlertDialog.Builder(host).setTitle(R.string.mundi_series_title)
+                .setNegativeButton(android.R.string.cancel, null);
+        if (groups.isEmpty()) {
+            dialog.setMessage(R.string.mundi_series_empty).show();
+            return;
+        }
+        String[] names = groups.keySet().toArray(new String[0]);
+        dialog.setItems(names, (view, item) -> showEpisodes(names[item])).show();
+    }
+
+    private void showEpisodes(String series) {
+        List<Episode> episodes = groups().get(series);
+        if (episodes == null) { showSeries(); return; }
+        boolean hide = store.getBoolean(HIDE_WATCHED, false);
+        List<Episode> shown = new ArrayList<>();
+        Episode next = null;
+        for (Episode item : episodes) {
+            if (!item.watched && next == null) next = item;
+            if (!hide || !item.watched) shown.add(item);
+        }
+        Episode nextEpisode = next;
+        String[] rows = new String[shown.size()];
+        for (int i = 0; i < rows.length; i++) {
+            Episode item = shown.get(i);
+            rows[i] = String.format(Locale.ROOT, "%sS%02d E%02d · %s",
+                    item.watched ? "✓ " : "", item.season, item.number, item.title);
+        }
+        AlertDialog.Builder dialog = new AlertDialog.Builder(host).setTitle(series)
+                .setItems(rows, (view, item) -> showEpisode(shown.get(item)))
+                .setNeutralButton(hide ? R.string.mundi_series_show : R.string.mundi_series_hide, (view, which) -> {
+                    store.edit().putBoolean(HIDE_WATCHED, !hide).apply();
+                    showEpisodes(series);
+                })
+                .setNegativeButton(android.R.string.cancel, (view, which) -> showSeries());
+        if (nextEpisode != null) {
+            dialog.setPositiveButton(R.string.mundi_series_continue, (view, which) -> play(nextEpisode));
+        }
+        dialog.show();
+    }
+
+    private void showEpisode(Episode item) {
+        String[] actions = {
+                host.getString(R.string.play_video),
+                host.getString(item.watched ? R.string.mundi_series_unwatched : R.string.mundi_series_watched),
+                host.getString(R.string.mundi_series_edit),
+                host.getString(R.string.mundi_series_remove)
+        };
+        new AlertDialog.Builder(host).setTitle(item.title).setItems(actions, (view, choice) -> {
+            if (choice == 0) play(item);
+            else if (choice == 1) {
+                item.watched = !item.watched;
+                write(item);
+                showEpisodes(item.series);
+            } else if (choice == 2) edit(item.id, item.title);
+            else new AlertDialog.Builder(host).setMessage(R.string.mundi_series_remove)
+                    .setPositiveButton(android.R.string.ok, (confirmation, which) -> {
+                        store.edit().remove(EPISODE + item.id).apply();
+                        showEpisodes(item.series);
+                    }).setNegativeButton(android.R.string.cancel, null).show();
+        }).setNegativeButton(android.R.string.cancel, (view, choice) -> showEpisodes(item.series)).show();
+    }
+
+    private void play(Episode item) {
+        PlaybackPresenter.instance(host).openVideo(item.id);
+    }
+
+    private Episode read(String id, String payload) {
+        try {
+            JSONObject data = new JSONObject(payload);
+            return new Episode(id, data.getString("title"), data.getString("series"),
+                    data.getInt("season"), data.getInt("number"), data.optBoolean("watched"));
+        } catch (JSONException ignored) {
+            return null;
+        }
+    }
+
+    private void write(Episode item) {
+        try {
+            JSONObject data = new JSONObject().put("title", item.title).put("series", item.series)
+                    .put("season", item.season).put("number", item.number).put("watched", item.watched);
+            store.edit().putString(EPISODE + item.id, data.toString()).apply();
+        } catch (JSONException failure) {
+            Toast.makeText(host, R.string.mundi_series_invalid, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private static final class Episode {
+        final String id, title, series;
+        final int season, number;
+        boolean watched;
+
+        Episode(String id, String title, String series, int season, int number, boolean watched) {
+            this.id = id;
+            this.title = title;
+            this.series = series;
+            this.season = season;
+            this.number = number;
+            this.watched = watched;
+        }
+    }
+}

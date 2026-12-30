@@ -22,6 +22,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.SubtitleSet
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import com.liskovsoft.smartyoutubetv2.common.series.SeriesLibrary;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,6 +46,8 @@ public class AppDataSourceManager {
 
     public List<SettingsItem> getSettingItems(Context context) {
         List<SettingsItem> settingItems = new ArrayList<>();
+        settingItems.add(new SettingsItem(context.getString(R.string.mundi_series_title),
+                () -> SeriesLibrary.open(context), R.drawable.settings_player));
         if (updates != null) settingItems.add(new SettingsItem(context.getString(R.string.tube_updates), () -> updates.open(context), R.drawable.settings_about));
         if (audioSettings != null) settingItems.add(new SettingsItem(
                 context.getString(R.string.mundi_audio_title), () -> audioSettings.open(context), R.drawable.settings_player));

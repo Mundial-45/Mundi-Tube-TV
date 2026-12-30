@@ -1,0 +1,16 @@
+<resources>
+    <string name="mundi_series_title">المسلسلات</string>
+    <string name="mundi_series_name">اسم المسلسل</string>
+    <string name="mundi_series_season">الموسم</string>
+    <string name="mundi_series_episode">الحلقة</string>
+    <string name="mundi_series_save">حفظ في المسلسلات</string>
+    <string name="mundi_series_invalid">أدخل اسماً وأرقاماً صالحة</string>
+    <string name="mundi_series_empty">اضغط مطولاً على الفيديو واختر حفظ في المسلسلات.</string>
+    <string name="mundi_series_continue">متابعة المشاهدة</string>
+    <string name="mundi_series_show">إظهار المشاهد</string>
+    <string name="mundi_series_hide">إخفاء المشاهد</string>
+    <string name="mundi_series_watched">وضع علامة كمشاهد</string>
+    <string name="mundi_series_unwatched">وضع علامة كغير مشاهد</string>
+    <string name="mundi_series_edit">تعديل الحلقة</string>
+    <string name="mundi_series_remove">هل تريد إزالة الحلقة؟</string>
+</resources>

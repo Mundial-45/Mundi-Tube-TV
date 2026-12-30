@@ -1,0 +1,16 @@
+<resources>
+    <string name="mundi_series_title">Series</string>
+    <string name="mundi_series_name">Nombre de la serie</string>
+    <string name="mundi_series_season">Temporada</string>
+    <string name="mundi_series_episode">Episodio</string>
+    <string name="mundi_series_save">Guardar en Series</string>
+    <string name="mundi_series_invalid">Introduce un nombre y números válidos</string>
+    <string name="mundi_series_empty">Mantén pulsado un vídeo y elige Guardar en Series.</string>
+    <string name="mundi_series_continue">Continuar viendo</string>
+    <string name="mundi_series_show">Mostrar vistos</string>
+    <string name="mundi_series_hide">Ocultar vistos</string>
+    <string name="mundi_series_watched">Marcar como visto</string>
+    <string name="mundi_series_unwatched">Marcar como pendiente</string>
+    <string name="mundi_series_edit">Editar episodio</string>
+    <string name="mundi_series_remove">¿Quitar episodio?</string>
+</resources>

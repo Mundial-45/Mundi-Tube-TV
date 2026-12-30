@@ -18,3 +18,5 @@ gcc -shared -fPIC -O3 -Inative/rnnoise -I"$jdk/include" -I"$jdk/include/linux" n
 javac -d "$tmp" $(find src -name SpeechFocus.java) ci/TestSpeech.java ci/TestInferenceTiming.java
 java -ea -Djava.library.path="$tmp" -cp "$tmp" TestSpeech
 java -ea -cp "$tmp" com.google.android.exoplayer2.audio.TestInferenceTiming
+javac -d "$tmp" $(find src -name EpisodeTitle.java) ci/TestEpisodeTitle.java
+java -ea -cp "$tmp" TestEpisodeTitle
