@@ -1,0 +1,23 @@
+name: Publicar versión preliminar 0.1.35
+on:
+  push:
+    branches: [verify/candidate-35]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eo pipefail
+          sha256sum -c SHA256SUMS
+          for apk in *.apk; do
+            digest=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | awk '/^Signer #1 certificate SHA-256 digest:/ {print $NF}')
+            test "$digest" = "$(cat signing.sha256)"
+          done
+          test "$(gh release view v0.1.35 --json isDraft --jq .isDraft)" = true
+          gh release upload v0.1.35 *.apk SHA256SUMS update.json --clobber
+          gh release edit v0.1.35 --prerelease --draft=false --latest=false
+        env:
+          GH_TOKEN: ${{ github.token }}
