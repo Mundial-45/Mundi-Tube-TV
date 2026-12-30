@@ -25,6 +25,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class SeriesLibrary {
     private static final String STORE = "mundi_series_v1";
@@ -193,17 +195,47 @@ public final class SeriesLibrary {
                 return;
             }
             SeriesLibrary library = new SeriesLibrary(host);
-            int number = 1;
-            for (String[] item : items) {
+            List<String[]> ordered = orderPlaylist(items);
+            for (int index = 0; index < ordered.size(); index++) {
+                String[] item = ordered.get(index);
                 EpisodeTitle hint = EpisodeTitle.suggest(item[1]);
                 int season = hint != null ? hint.season : 1;
-                int episode = hint != null ? hint.episode : number;
+                int episode = hint != null ? hint.episode : index + 1;
                 library.write(new Episode(item[0], item[1], series, season, episode, false));
-                number++;
             }
             Toast.makeText(host, String.valueOf(items.size()), Toast.LENGTH_SHORT).show();
             dialog.dismiss();
         });
+    }
+
+    private static final Pattern TITLE_NUMBER = Pattern.compile("(\\p{Nd}{1,4})(?!\\p{Nd})");
+
+    /**
+     * Keeps the playlist order unless every title carries a number; then the titles decide.
+     * Season and episode come from EpisodeTitle when it recognises them, otherwise the first number in the title.
+     */
+    static List<String[]> orderPlaylist(List<String[]> items) {
+        List<String[]> result = new ArrayList<>(items);
+        List<Integer> keys = new ArrayList<>();
+        for (String[] item : items) {
+            EpisodeTitle hint = EpisodeTitle.suggest(item[1]);
+            if (hint != null) {
+                keys.add(hint.season * 100000 + hint.episode);
+                continue;
+            }
+            Matcher number = TITLE_NUMBER.matcher(item[1] == null ? "" : item[1]);
+            if (!number.find()) return result; // one title without a number: keep the playlist order
+            keys.add(Integer.parseInt(number.group(1)));
+        }
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) order.add(i);
+        order.sort((a, b) -> {
+            int byKey = Integer.compare(keys.get(a), keys.get(b));
+            return byKey != 0 ? byKey : Integer.compare(a, b);
+        });
+        result.clear();
+        for (int index : order) result.add(items.get(index));
+        return result;
     }
 
     private EditText field(LinearLayout form, int hint, boolean numeric, String value) {
