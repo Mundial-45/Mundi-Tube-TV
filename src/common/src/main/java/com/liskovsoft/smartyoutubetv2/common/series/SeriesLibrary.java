@@ -50,6 +50,22 @@ public final class SeriesLibrary {
         return "intro:" + series.trim().toLowerCase(Locale.ROOT);
     }
 
+    private static String resumeKey(String series) {
+        return "resume:" + series.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** Remembers the episode the user opened last, so "Continue" returns to it at its saved position. */
+    public static void remember(Context context, String videoId) {
+        if (context == null || videoId == null) return;
+        SharedPreferences store = context.getSharedPreferences(STORE, Context.MODE_PRIVATE);
+        try {
+            String series = new JSONObject(store.getString(EPISODE + videoId, "")).getString("series");
+            store.edit().putString(resumeKey(series), videoId).apply();
+        } catch (JSONException ignored) {
+            // Not a series episode
+        }
+    }
+
     private static String outroKey(String series) {
         return "outro:" + series.trim().toLowerCase(Locale.ROOT);
     }
@@ -139,6 +155,53 @@ public final class SeriesLibrary {
             cards.add(card);
         }
         return cards;
+    }
+
+    /** Long press on a series card: continue it or remove the whole series. */
+    public static void showSeriesMenu(Context context, String series, Runnable changed) {
+        Activity host = activity(context);
+        if (host != null) new SeriesLibrary(host).seriesActions(series, changed);
+    }
+
+    private void seriesActions(String series, Runnable changed) {
+        List<Episode> episodes = groups().get(series);
+        if (episodes == null || episodes.isEmpty()) return;
+        String resumeId = store.getString(resumeKey(series), null);
+        Episode target = null;
+        for (Episode item : episodes) {
+            if (item.id.equals(resumeId) && !item.watched) target = item;
+        }
+        if (target == null) {
+            for (Episode item : episodes) {
+                if (!item.watched) { target = item; break; }
+            }
+        }
+        if (target == null) target = episodes.get(0);
+        String[] actions = {host.getString(R.string.mundi_series_continue), host.getString(R.string.mundi_series_delete_all)};
+        new AlertDialog.Builder(host).setTitle(series).setItems(actions, (dialog, choice) -> {
+            if (choice == 0) {
+                play(target);
+            } else {
+                new AlertDialog.Builder(host).setMessage(R.string.mundi_series_delete_confirm)
+                        .setPositiveButton(android.R.string.ok, (confirmation, which) -> {
+                            deleteSeries(series);
+                            if (changed != null) changed.run();
+                        }).setNegativeButton(android.R.string.cancel, null).show();
+            }
+        }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void deleteSeries(String series) {
+        SharedPreferences.Editor edit = store.edit();
+        for (Map.Entry<String, ?> entry : store.getAll().entrySet()) {
+            if (!entry.getKey().startsWith(EPISODE) || !(entry.getValue() instanceof String)) continue;
+            Episode item = read(entry.getKey().substring(EPISODE.length()), (String) entry.getValue());
+            if (item != null && series.equals(item.series)) edit.remove(entry.getKey());
+        }
+        edit.remove(introKey(series));
+        edit.remove(outroKey(series));
+        edit.remove(resumeKey(series));
+        edit.apply();
     }
 
     public static void openSeries(Context context, String series) {

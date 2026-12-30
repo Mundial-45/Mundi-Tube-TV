@@ -15,4 +15,6 @@
     <string name="mundi_series_remove">هل تريد إزالة الحلقة؟</string>
     <string name="mundi_series_save_playlist">حفظ قائمة التشغيل في المسلسلات</string>
     <string name="mundi_series_count">%1$d حلقة</string>
+    <string name="mundi_series_delete_all">حذف المسلسل</string>
+    <string name="mundi_series_delete_confirm">هل تريد حذف المسلسل كاملا من المسلسلات؟ ستفقد حالة المشاهدة.</string>
 </resources>

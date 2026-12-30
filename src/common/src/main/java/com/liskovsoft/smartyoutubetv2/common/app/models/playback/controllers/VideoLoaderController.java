@@ -80,6 +80,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         SeriesLibrary.onVideoOpened(item.videoId);
+        SeriesLibrary.remember(getContext(), item.videoId);
         item.isShuffled = false;
 
         if (!item.fromQueue && !item.belongsToPlaybackQueue()) {

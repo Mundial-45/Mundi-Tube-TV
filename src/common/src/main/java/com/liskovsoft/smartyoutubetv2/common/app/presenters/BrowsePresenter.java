@@ -476,7 +476,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     @Override
     public void onVideoItemLongClicked(Video item) {
-        if (getContext() == null || item.mundiSeries != null) {
+        if (getContext() == null) {
+            return;
+        }
+
+        if (item.mundiSeries != null) {
+            SeriesLibrary.showSeriesMenu(getContext(), item.mundiSeries, this::refresh);
             return;
         }
 

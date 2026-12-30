@@ -15,4 +15,6 @@
     <string name="mundi_series_remove">Remove episode?</string>
     <string name="mundi_series_save_playlist">Save playlist to Series</string>
     <string name="mundi_series_count">%1$d episodes</string>
+    <string name="mundi_series_delete_all">Delete series</string>
+    <string name="mundi_series_delete_confirm">Remove the whole series from Series? Watched status will be lost.</string>
 </resources>
