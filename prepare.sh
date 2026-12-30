@@ -16,7 +16,7 @@ chmod +x android/gradlew
 java Brand.java android/smarttubetv/src/ststable/res
 manifest=android/smarttubetv/src/main/AndroidManifest.xml
 # Publish a resolved label for Android installers that do not load localized resources.
-sed -i '0,/android:label="@string/app_name"/s//android:label="MundiTube"/' "$manifest"
+sed -i '0,/android:label="@string\/app_name"/s//android:label="MundiTube"/' "$manifest"
 if ! grep -q 'other.UpdateProvider' "$manifest"; then
   sed -i '/<\/application>/i\        <provider android:name="com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.UpdateProvider" android:authorities="${applicationId}.tube.updates" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/tube_paths"/></provider>' "$manifest"
 fi
