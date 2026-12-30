@@ -79,9 +79,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v0.1.$MUNDI_CODE" --latest --target "$GITHUB_SHA" --notes "MundiTube · 0.1.$MUNDI_CODE" dist/*.apk dist/SHA256SUMS dist/update.json
-        if: inputs.validated
-        env:
-          GH_TOKEN: ${{ github.token }}
   candidate:
     if: github.ref == 'refs/heads/ci/audio-engines' && github.event_name == 'workflow_dispatch'
     needs: build
