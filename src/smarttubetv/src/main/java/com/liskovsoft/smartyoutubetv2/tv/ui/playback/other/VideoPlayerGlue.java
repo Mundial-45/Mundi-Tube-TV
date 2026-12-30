@@ -155,6 +155,10 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
             adapter.add(mSkipNextAction);
         }
         adapter.add(new Action(987321, getContext().getResources().getStringArray(R.array.mundi)[0], null, ContextCompat.getDrawable(getContext(), R.drawable.mundi_eq)));
+        adapter.add(new Action(987322, getContext().getString(R.string.mundi_skip_intro), null,
+                ContextCompat.getDrawable(getContext(), android.R.drawable.ic_media_ff)));
+        adapter.add(new Action(987323, getContext().getString(R.string.mundi_skip_end), null,
+                ContextCompat.getDrawable(getContext(), android.R.drawable.ic_media_next)));
         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE)) {
             adapter.add(mActions.get(R.id.action_repeat));
         }
@@ -384,6 +388,24 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         if (action != null && action.getId() == 987321) { new AudioPanel(getContext()).show(); return true; }
         if (action == null) {
             return false;
+        }
+
+        if (action.getId() == 987322 || action.getId() == 987323) {
+            com.liskovsoft.smartyoutubetv2.common.app.models.data.Video video =
+                    com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
+                            .instance(getContext()).getVideo();
+            long duration = getDuration();
+            if (video != null && !video.isLive && !video.isUpcoming && !isSeekBlocked() && duration > 0) {
+                if (action.getId() == 987323) {
+                    if (!isPlaying()) play();
+                    getPlayerAdapter().seekTo(duration);
+                } else {
+                    int seconds = com.liskovsoft.smartyoutubetv2.common.misc.IntroSkip.configuredSeconds(getContext());
+                    long step = 1000L * (seconds > 0 ? seconds : 30);
+                    getPlayerAdapter().seekTo(Math.min(duration - 1, Math.max(0, getCurrentPosition()) + step));
+                }
+            }
+            return true;
         }
 
         if (checkShortActionDisabled(action)) {

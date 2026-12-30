@@ -181,6 +181,11 @@ public class VideoLoaderController extends BasePlayerController {
         if (ended != null) {
             String next = SeriesLibrary.finishPlayback(getContext(), ended.videoId);
             if (next != null) {
+                if (!next.isEmpty() && (!getAppDialogPresenter().isDialogShown()
+                        || getAppDialogPresenter().isOverlay())) {
+                    getPlayer().showControls(false);
+                    getPlayer().clearSuggestions();
+                }
                 // Let the other end listeners persist the finished episode first.
                 Utils.postDelayed(() -> {
                     if (getPlayer() == null || getVideo() != ended) return;
@@ -188,6 +193,8 @@ public class VideoLoaderController extends BasePlayerController {
                             && !getAppDialogPresenter().isOverlay())) {
                         stopPlayback();
                     } else {
+                        getPlayer().showControls(false);
+                        getPlayer().clearSuggestions();
                         openVideoInt(Video.from(next));
                     }
                 }, 0);

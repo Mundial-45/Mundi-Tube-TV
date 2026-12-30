@@ -1,0 +1,7 @@
+<resources>
+    <string name="mundi_skip_intro">تخطي المقدمة</string>
+    <string name="mundi_skip_end">الانتقال إلى النهاية</string>
+    <string name="mundi_intro_auto">تخطي المقدمة تلقائياً</string>
+    <string name="mundi_intro_off">متوقف</string>
+    <string name="mundi_intro_seconds">تخطي %1$d ثانية من البداية</string>
+</resources>

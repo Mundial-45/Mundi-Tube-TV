@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar de saltos y Series
+Saltos manuales de intro y final con el mando, salto automático configurable al empezar y cierre de las sugerencias entre episodios.
+
 ## Preliminar de búsqueda y listas
 Búsquedas complementarias de canales y listas en resultados generales. Carga de más contenido al desplazarse con el dedo cerca del final de una lista.
 
