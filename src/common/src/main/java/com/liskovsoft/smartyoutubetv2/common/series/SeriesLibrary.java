@@ -400,11 +400,42 @@ public final class SeriesLibrary {
         dialog.show();
     }
 
+    /** Swaps an episode with its neighbour in the series order by exchanging their season and number slots. */
+    private void move(Episode item, int offset) {
+        List<Episode> ordered = new ArrayList<>(groups().get(item.series));
+        int from = -1;
+        for (int index = 0; index < ordered.size(); index++) {
+            if (ordered.get(index).id.equals(item.id)) from = index;
+        }
+        int to = from + offset;
+        if (from < 0 || to < 0 || to >= ordered.size()) return;
+        int count = ordered.size();
+        int[] season = new int[count];
+        int[] number = new int[count];
+        for (int index = 0; index < count; index++) {
+            season[index] = ordered.get(index).season;
+            number[index] = ordered.get(index).number;
+            // Equal slots would make the order fall back to the title, so push them apart first.
+            if (index > 0 && season[index] == season[index - 1] && number[index] <= number[index - 1]) {
+                number[index] = number[index - 1] + 1;
+            }
+        }
+        Episode moved = ordered.remove(from);
+        ordered.add(to, moved);
+        for (int index = 0; index < count; index++) {
+            Episode episode = ordered.get(index);
+            write(new Episode(episode.id, episode.title, episode.series, season[index], number[index], episode.watched));
+        }
+        showEpisodes(item.series);
+    }
+
     private void showEpisode(Episode item) {
         String[] actions = {
                 host.getString(R.string.play_video),
                 host.getString(item.watched ? R.string.mundi_series_unwatched : R.string.mundi_series_watched),
                 host.getString(R.string.mundi_series_edit),
+                host.getString(R.string.mundi_series_up),
+                host.getString(R.string.mundi_series_down),
                 host.getString(R.string.mundi_series_remove)
         };
         new AlertDialog.Builder(host).setTitle(item.title).setItems(actions, (view, choice) -> {
@@ -414,6 +445,8 @@ public final class SeriesLibrary {
                 write(item);
                 showEpisodes(item.series);
             } else if (choice == 2) edit(item.id, item.title);
+            else if (choice == 3) move(item, -1);
+            else if (choice == 4) move(item, 1);
             else new AlertDialog.Builder(host).setMessage(R.string.mundi_series_remove)
                     .setPositiveButton(android.R.string.ok, (confirmation, which) -> {
                         store.edit().remove(EPISODE + item.id).apply();

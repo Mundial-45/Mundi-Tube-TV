@@ -11,6 +11,8 @@
     <string name="mundi_series_hide">Ocultar vistos</string>
     <string name="mundi_series_watched">Marcar como visto</string>
     <string name="mundi_series_unwatched">Marcar como pendiente</string>
+    <string name="mundi_series_up">Subir episodio</string>
+    <string name="mundi_series_down">Bajar episodio</string>
     <string name="mundi_series_edit">Editar episodio</string>
     <string name="mundi_series_remove">¿Quitar episodio?</string>
     <string name="mundi_series_save_playlist">Guardar playlist en Series</string>

@@ -11,6 +11,8 @@
     <string name="mundi_series_hide">إخفاء المشاهد</string>
     <string name="mundi_series_watched">وضع علامة كمشاهد</string>
     <string name="mundi_series_unwatched">وضع علامة كغير مشاهد</string>
+    <string name="mundi_series_up">نقل الحلقة لأعلى</string>
+    <string name="mundi_series_down">نقل الحلقة لأسفل</string>
     <string name="mundi_series_edit">تعديل الحلقة</string>
     <string name="mundi_series_remove">هل تريد إزالة الحلقة؟</string>
     <string name="mundi_series_save_playlist">حفظ قائمة التشغيل في المسلسلات</string>

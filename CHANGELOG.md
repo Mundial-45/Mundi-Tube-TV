@@ -1,5 +1,8 @@
 # Cambios
 
+## Series: orden de episodios
+En el menú de un episodio puedes subirlo o bajarlo dentro de la serie, y eliminarlo como antes. La playlist completa se importa con todas sus páginas.
+
 ## Series: final y playlists
 En cada serie puedes elegir también cuántos segundos saltar al final del episodio, además de la intro. Desde el menú de una playlist, «Guardar playlist en Series» crea una serie con todos sus vídeos.
 
