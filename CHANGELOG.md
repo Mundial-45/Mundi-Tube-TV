@@ -1,5 +1,8 @@
 # Cambios
 
+## Preliminar de búsqueda y listas
+Búsquedas complementarias de canales y listas en resultados generales. Carga de más contenido al desplazarse con el dedo cerca del final de una lista.
+
 ## Preliminar de reproducción continua en Series
 Marcado al finalizar y avance al siguiente episodio pendiente cuando la reproducción empezó desde Series.
 
