@@ -23,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 
 import java.util.ArrayList;
@@ -169,7 +170,6 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
     }
 
     private void loadSearchResult(String searchText) {
-        Log.d(TAG, "Start search for '%s'", searchText);
 
         disposeActions();
         getView().showProgressBar(true);
@@ -178,13 +178,38 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
 
         getView().clearSearch();
 
-        mLoadAction = contentService.getSearchObserve(searchText,
-                mUploadDateOptions | mDurationOptions | mTypeOptions | mFeatureOptions | mSortingOptions)
+        int filters = mUploadDateOptions | mDurationOptions | mTypeOptions | mFeatureOptions;
+        Observable<List<MediaGroup>> results = contentService.getSearchObserve(searchText, filters | mSortingOptions);
+        if (filters == 0 && !mStartPlay) {
+            int sorting = mSortingOptions;
+            results = results.concatMap(groups -> {
+                boolean channels = false;
+                boolean playlists = false;
+                for (MediaGroup group : groups) {
+                    if (group == null) continue;
+                    for (Video item : VideoGroup.from(group).getVideos()) {
+                        if (item.hasVideo()) continue;
+                        playlists |= item.hasPlaylist();
+                        channels |= item.hasChannel() && !item.hasPlaylist();
+                    }
+                }
+                List<Observable<List<MediaGroup>>> pages = new ArrayList<>();
+                pages.add(Observable.just(groups));
+                if (!playlists) pages.add(contentService.getSearchObserve(searchText,
+                        sorting | SearchOptions.TYPE_PLAYLIST).onErrorResumeNext(Observable.empty()));
+                if (!channels) pages.add(contentService.getSearchObserve(searchText,
+                        sorting | SearchOptions.TYPE_CHANNEL).onErrorResumeNext(Observable.empty()));
+                return Observable.concat(pages);
+            });
+        }
+        mLoadAction = results
                 .subscribe(
                         mediaGroups -> {
-                            Log.d(TAG, "Receiving results for '%s'", searchText);
+                            if (getView() == null) return;
                             for (MediaGroup mediaGroup : mediaGroups) {
+                                if (mediaGroup == null) continue;
                                 VideoGroup group = VideoGroup.from(mediaGroup);
+                                if (group.isEmpty()) continue;
                                 startPlayFirstVideo(group);
                                 getView().updateSearch(group);
                                 mBrowseProcessor.process(group);
