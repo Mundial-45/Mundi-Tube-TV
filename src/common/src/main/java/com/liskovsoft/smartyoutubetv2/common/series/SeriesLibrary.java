@@ -186,7 +186,44 @@ public final class SeriesLibrary {
         }).setNegativeButton(android.R.string.cancel, (view, choice) -> showEpisodes(item.series)).show();
     }
 
+    private static String seriesPlaybackId;
+    private static boolean naturalEnd;
+
+    public static void onVideoOpened(String id) {
+        if (!java.util.Objects.equals(seriesPlaybackId, id)) seriesPlaybackId = null;
+    }
+
+    public static void withNaturalEnd(Runnable event) {
+        boolean previous = naturalEnd;
+        naturalEnd = true;
+        try {
+            event.run();
+        } finally {
+            naturalEnd = previous;
+        }
+    }
+
+    /** Null leaves ordinary playback alone. Empty means this series is finished. */
+    public static String finishPlayback(Context context, String id) {
+        if (!naturalEnd || context == null || id == null || !id.equals(seriesPlaybackId)) return null;
+        Activity host = activity(context);
+        if (host == null) return null;
+        SeriesLibrary library = new SeriesLibrary(host);
+        SeriesLibrary.Episode current = library.read(id, library.store.getString(EPISODE + id, ""));
+        if (current == null) {
+            seriesPlaybackId = null;
+            return null;
+        }
+        current.watched = true;
+        library.write(current);
+        List<Episode> ordered = library.groups().get(current.series);
+        String next = ordered == null ? "" : SeriesOrder.next(ordered, id, item -> item.id, item -> item.watched);
+        seriesPlaybackId = next.isEmpty() ? null : next;
+        return next;
+    }
+
     private void play(Episode item) {
+        seriesPlaybackId = item.id;
         PlaybackPresenter.instance(host).openVideo(item.id);
     }
 

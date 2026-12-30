@@ -51,3 +51,8 @@ Abre **Ajustes → Series** para ver los episodios ordenados por temporada y
 número. Puedes reproducirlos, editar su agrupación, marcarlos como vistos
 u ocultar los vistos. **Continuar viendo** abre el primer episodio sin
 marcar de la serie. La biblioteca queda guardada en el dispositivo.
+
+Si abres un episodio desde **Series**, al llegar al final se marca como
+visto y se abre el siguiente episodio pendiente de la misma serie. Los
+errores de reproducción y los saltos manuales no marcan episodios como
+vistos. La cola de Series termina cuando no quedan episodios posteriores.
