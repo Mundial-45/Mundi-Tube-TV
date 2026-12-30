@@ -16,5 +16,5 @@
     <string name="mundi_series_save_playlist">Enregistrer la playlist dans Séries</string>
     <string name="mundi_series_count">%1$d épisodes</string>
     <string name="mundi_series_delete_all">Supprimer la série</string>
-    <string name="mundi_series_delete_confirm">Retirer toute la série de Séries ? L'état des vus sera perdu.</string>
+    <string name="mundi_series_delete_confirm">Retirer toute la série de Séries ? L\'état des vus sera perdu.</string>
 </resources>
