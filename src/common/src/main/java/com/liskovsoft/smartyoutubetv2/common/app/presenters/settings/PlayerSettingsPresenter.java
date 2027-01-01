@@ -70,6 +70,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
 
         com.liskovsoft.smartyoutubetv2.common.misc.IntroSkip.appendPlayerSettings(getContext(), settingsPresenter);
         appendEqualizerButton(settingsPresenter);
+        com.liskovsoft.smartyoutubetv2.common.athan.AthanSettings.appendButton(getContext(), settingsPresenter);
         appendPlaybackModeCategory(settingsPresenter);
         appendVideoPresetsCategory(settingsPresenter);
         appendPlayerButtonsCategory(settingsPresenter);

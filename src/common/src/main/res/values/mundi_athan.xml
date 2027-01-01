@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mundi_athan_title">Athan notice</string>
+    <string name="mundi_athan_city">City</string>
+    <string name="mundi_athan_method">Method</string>
+    <string name="mundi_athan_adjust">Minute correction</string>
+    <string name="mundi_athan_today">Today’s times</string>
+    <string name="mundi_athan_test">Test the notice</string>
+    <string name="mundi_athan_close">Close</string>
+    <string name="mundi_athan_not_found">City not found</string>
+    <string name="mundi_athan_fajr">Fajr</string>
+    <string name="mundi_athan_dhuhr">Dhuhr</string>
+    <string name="mundi_athan_asr">Asr</string>
+    <string name="mundi_athan_maghrib">Maghrib</string>
+    <string name="mundi_athan_isha">Isha</string>
+</resources>

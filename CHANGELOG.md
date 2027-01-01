@@ -1,5 +1,8 @@
 # Cambios
 
+## Aviso de athan
+Horarios de oración de Mundi IPTV Player: aviso a pantalla completa a cada hora, cuenta atrás de 5 minutos y ajustes en Ajustes → Reproductor. Sin Saudi Quran, tablas de Habous ni horario de Murillo; en Marruecos se usa el cálculo 19°/17°.
+
 ## Series: orden de episodios
 En el menú de un episodio puedes subirlo o bajarlo dentro de la serie, y eliminarlo como antes. La playlist completa se importa con todas sus páginas.
 

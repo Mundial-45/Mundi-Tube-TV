@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mundi_athan_title">Aviso de athan</string>
+    <string name="mundi_athan_city">Ciudad</string>
+    <string name="mundi_athan_method">Método</string>
+    <string name="mundi_athan_adjust">Ajuste en minutos</string>
+    <string name="mundi_athan_today">Horas de hoy</string>
+    <string name="mundi_athan_test">Probar el aviso</string>
+    <string name="mundi_athan_close">Cerrar</string>
+    <string name="mundi_athan_not_found">No se encontró la ciudad</string>
+    <string name="mundi_athan_fajr">Fajr</string>
+    <string name="mundi_athan_dhuhr">Dhuhr</string>
+    <string name="mundi_athan_asr">Asr</string>
+    <string name="mundi_athan_maghrib">Maghrib</string>
+    <string name="mundi_athan_isha">Isha</string>
+</resources>

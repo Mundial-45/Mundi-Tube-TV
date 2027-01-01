@@ -61,6 +61,7 @@ public class MainApplication extends MultiDexApplication implements Configuratio
     public void onCreate() {
         super.onCreate();
         setupGlobalExceptionHandler();
+        com.liskovsoft.smartyoutubetv2.common.athan.AthanSchedule.watch(this);
 
         // Important: Initialize the native Conscrypt provider BEFORE reading any configs/SharedPreferences.
         // Otherwise, early disk I/O shifts the ClassLoader on some Android TV devices, causing silent JNI linking errors.

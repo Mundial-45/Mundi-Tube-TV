@@ -24,3 +24,5 @@ javac -d "$tmp" $(find src -name SeriesOrder.java) ci/TestSeriesOrder.java
 java -ea -cp "$tmp" TestSeriesOrder
 javac -d "$tmp" $(find src -name IntroTiming.java) ci/TestIntroTiming.java
 java -ea -cp "$tmp" TestIntroTiming
+javac -d "$tmp" src/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/athan/PrayerTimes.java ci/TestPrayerTimes.java
+java -ea -cp "$tmp" TestPrayerTimes

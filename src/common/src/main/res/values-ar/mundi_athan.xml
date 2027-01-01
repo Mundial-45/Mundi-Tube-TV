@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mundi_athan_title">تنبيه الأذان</string>
+    <string name="mundi_athan_city">المدينة</string>
+    <string name="mundi_athan_method">الطريقة</string>
+    <string name="mundi_athan_adjust">تعديل بالدقائق</string>
+    <string name="mundi_athan_today">أوقات اليوم</string>
+    <string name="mundi_athan_test">تجربة التنبيه</string>
+    <string name="mundi_athan_close">إغلاق</string>
+    <string name="mundi_athan_not_found">لم يتم العثور على المدينة</string>
+    <string name="mundi_athan_fajr">الفجر</string>
+    <string name="mundi_athan_dhuhr">الظهر</string>
+    <string name="mundi_athan_asr">العصر</string>
+    <string name="mundi_athan_maghrib">المغرب</string>
+    <string name="mundi_athan_isha">العشاء</string>
+</resources>
